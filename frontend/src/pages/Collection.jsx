@@ -1,175 +1,102 @@
 import { useContext, useEffect, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
+import axios from "axios";
+import { useSearchParams } from "react-router-dom";
+import { backendUrl } from "../config";
 import { assets } from "../assets/assets";
 import Title from "../components/Title";
 import ProductItem from "../components/ProductItem";
 
 const Collection = () => {
-  const { products, search, showSearch } = useContext(ShopContext);
+  const { catalogStatus, search, showSearch } = useContext(ShopContext);
   const [showFilter, setShowFilter] = useState(false);
-  const [filterProducts, setFilterProducts] = useState([]);
-  const [category, setCategory] = useState([]);
-  const [subCategory, setSubCategory] = useState([]);
-  const [sortType, setSortType] = useState("relevant");
+  const [params, setParams] = useSearchParams();
+  const category = params.getAll("category");
+  const subCategory = params.getAll("type");
+  const sizes = params.getAll("size");
+  const inStock = params.get("inStock") === "true";
+  const sortType = params.get("sort") ?? "relevant";
 
-  const toggleCategory = (e) => {
-    if (category.includes(e.target.value)) {
-      setCategory((prev) => prev.filter((item) => item !== e.target.value));
-    } else {
-      setCategory((prev) => [...prev, e.target.value]);
-    }
-  };
+  function toggleFilter(key, value, enabled) {
+    const next = new URLSearchParams(params);
+    const current = next.getAll(key).filter((item) => item !== value);
+    next.delete(key);
+    for (const item of enabled ? [...current, value] : current) next.append(key, item);
+    setParams(next);
+  }
 
-  const toggleSubCategory = (e) => {
-    if (subCategory.includes(e.target.value)) {
-      setSubCategory((prev) => prev.filter((item) => item !== e.target.value));
-    } else {
-      setSubCategory((prev) => [...prev, e.target.value]);
-    }
-  };
+  function setFilter(key, value) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next);
+  }
 
-  const applyFilter = () => {
-    let productsCopy = products.slice();
-
-    if (showSearch && search) {
-      productsCopy = productsCopy.filter(item => item.name.toLowerCase().includes(search.toLowerCase()))
-    }
-
-    if (category.length > 0) {
-      productsCopy = productsCopy.filter((item) =>
-        category.includes(item.category)
-      );
-    }
-    if (subCategory.length > 0) {
-      productsCopy = productsCopy.filter((item) =>
-        subCategory.includes(item.subCategory)
-      );
-    }
-
-    setFilterProducts(productsCopy);
-  };
-
-  const sortProduct = () => {
-    let fpCopy = filterProducts.slice();
-
-    switch (sortType) {
-      case "low-high":
-        setFilterProducts(fpCopy.sort((a, b) => a.price - b.price));
-        break;
-
-      case "high-low":
-        setFilterProducts(fpCopy.sort((a, b) => b.price - a.price));
-        break;
-
-      default:
-        applyFilter();
-        break;
-    }
-  };
+  const [cursor, setCursor] = useState({ key: "", page: 1 });
+  const [results, setResults] = useState({ key: "", products: [] });
+  const query = new URLSearchParams({
+    search: showSearch ? search : "",
+    category: category.join(","),
+    subCategory: subCategory.join(","),
+    sort: sortType,
+    size: sizes.join(","),
+    inStock: String(inStock),
+  }).toString();
+  const page = cursor.key === query ? cursor.page : 1;
+  const key = query + "&page=" + page;
+  const filterProducts = results.key === key ? results.products : [];
 
   useEffect(() => {
-    setFilterProducts(products);
-  }, [products]);
-
-  useEffect(() => {
-    applyFilter();
-    // console.log(subcategory);
-  }, [category, subCategory, search, showSearch, products]);
-
-  useEffect(()=>{
-    sortProduct();
-  }, [sortType])
+    if (!["ready", "demo"].includes(catalogStatus)) return;
+    const controller = new AbortController();
+    const timer = setTimeout(() => {
+      axios.get(backendUrl + "/api/product/list?" + key, { signal: controller.signal })
+        .then(({ data }) => setResults({ key, products: data.products, hasNext: data.hasNext }))
+        .catch((error) => {
+          if (!axios.isCancel(error)) setResults({ key, products: [], error: true });
+        });
+    }, 150);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [key, catalogStatus]);
 
   return (
     <div className="flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t">
       {/* Filter Options */}
       <div className="min-w-60">
-        <p
-          onClick={() => setShowFilter(!showFilter)}
-          className="my-2 text-xl flex items-center cursor-pointer gap-2"
-        >
-          FILTERS
-          <img
-            className={`h-3 sm:hidden ${showFilter ? "rotate-90" : ""}`}
-            src={assets.dropdown_icon}
-            alt=""
-          />
-        </p>
-
-        {/* Category Filter */}
-        <div
-          className={`border border-gray-300 pl-5 py-3 mt-6 ${
-            showFilter ? "" : "hidden"
-          }`}
-        >
-          <p className="mb-3 text-sm font-medium">CATEGORIES</p>
-          <div className="flex flex-col gap-2 text-sm font-light text-gray-700">
-            <p className="flex gap-2">
-              <input
-                type="checkbox"
-                className="w-3"
-                value="Men"
-                onChange={toggleCategory}
-              />{" "}
-              Men
-            </p>
-            <p className="flex gap-2">
-              <input
-                type="checkbox"
-                className="w-3"
-                value="Women"
-                onChange={toggleCategory}
-              />{" "}
-              Women
-            </p>
-            <p className="flex gap-2">
-              <input
-                type="checkbox"
-                className="w-3"
-                value="Kids"
-                onChange={toggleCategory}
-              />{" "}
-              Kids
-            </p>
-          </div>
-        </div>
-
-        {/* Sub-Category Filter */}
-        <div
-          className={`border border-gray-300 pl-5 py-3 my-5 ${
-            showFilter ? "" : "hidden"
-          }`}
-        >
-          <p className="mb-3 text-sm font-medium">TYPE</p>
-          <div className="flex flex-col gap-2 text-sm font-light text-gray-700">
-            <p className="flex gap-2">
-              <input
-                type="checkbox"
-                className="w-3"
-                value="Topwear"
-                onChange={toggleSubCategory}
-              />{" "}
-              Topwear
-            </p>
-            <p className="flex gap-2">
-              <input
-                type="checkbox"
-                className="w-3"
-                value="Bottomwear"
-                onChange={toggleSubCategory}
-              />{" "}
-              Bottomwear
-            </p>
-            <p className="flex gap-2">
-              <input
-                type="checkbox"
-                className="w-3"
-                value="Winterwear"
-                onChange={toggleSubCategory}
-              />{" "}
-              Winterwear
-            </p>
-          </div>
+        <button type="button" onClick={() => setShowFilter(!showFilter)} aria-expanded={showFilter}
+          className="my-2 flex items-center gap-3 text-xl sm:hidden">
+          Filters <img className={`h-3 ${showFilter ? "rotate-90" : ""}`} src={assets.dropdown_icon} alt="" />
+        </button>
+        <div className={`space-y-4 ${showFilter ? "" : "hidden sm:block"}`}>
+          {[
+            ["category", "Department", ["Women", "Men", "Kids"], category],
+            ["type", "Clothing type", ["Topwear", "Bottomwear", "Winterwear"], subCategory],
+            ["size", "Size", ["XS", "S", "M", "L", "XL", "XXL"], sizes],
+          ].map(([key, label, options, selected]) => (
+            <fieldset key={key} className="space-y-2 border px-4 pb-3 text-sm">
+              <legend className="px-1 font-medium">{label}</legend>
+              {options.map((value) => (
+                <label key={value} className="flex items-center gap-2">
+                  <input type="checkbox" checked={selected.includes(value)}
+                    onChange={(event) => toggleFilter(key, value, event.target.checked)} />
+                  {value}
+                </label>
+              ))}
+            </fieldset>
+          ))}
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={inStock}
+              onChange={(event) => setFilter("inStock", event.target.checked ? "true" : "")} />
+            In stock only
+          </label>
+          {(category.length > 0 || subCategory.length > 0 || sizes.length > 0 || inStock) && (
+            <button type="button" className="text-sm underline" onClick={() => setParams(sortType === "relevant" ? {} : { sort: sortType })}>
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
       {/* Right Side */}
@@ -178,7 +105,9 @@ const Collection = () => {
           <Title text1={"ALL"} text2={"COLLECTIONS"} />
           {/* Product Sort */}
           <select
-            onChange={(e) => setSortType(e.target.value)}
+            aria-label="Sort clothing"
+            value={sortType}
+            onChange={(event) => setFilter("sort", event.target.value)}
             className="border-2 border-gray-300 text-sm px-2"
           >
             <option value="relevant">Sort by: Relevant</option>
@@ -188,10 +117,14 @@ const Collection = () => {
         </div>
 
         {/* Map Products */}
+        {(catalogStatus === "loading" || (["ready", "demo"].includes(catalogStatus) && results.key !== key)) && <p role="status" className="py-5">Loading the collection…</p>}
+        {results.key === key && !filterProducts.length && (
+          <p className="py-5">{results.error ? "Could not load products." : "No products match your search or filters."}</p>
+        )}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 gap-y-6">
-          {filterProducts.map((item, index) => (
+          {filterProducts.map((item) => (
             <ProductItem
-              key={index}
+              key={item._id}
               name={item.name}
               id={item._id}
               price={item.price}
@@ -200,6 +133,11 @@ const Collection = () => {
           ))}
           
         </div>
+        {results.key === key && (page > 1 || results.hasNext) && <nav className="mt-6 flex items-center gap-4" aria-label="Catalog pages">
+          <button disabled={page <= 1} onClick={() => setCursor({ key: query, page: page - 1 })}>Previous</button>
+          <span>Page {page}</span>
+          <button disabled={!results.hasNext} onClick={() => setCursor({ key: query, page: page + 1 })}>Next</button>
+        </nav>}
       </div>
     </div>
   );

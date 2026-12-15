@@ -4,8 +4,14 @@
   "main": "Server.js",
   "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js"
+    "start": "node Server.js",
+    "dev": "nodemon --ignore admin/ Server.js",
+    "build:admin": "npm run build --workspace admin",
+    "lint:admin": "npm run lint --workspace admin",
+    "predev": "npm run build:admin",
+    "prestart": "npm run build:admin",
+    "seed:demo": "node scripts/seed-demo.js",
+    "db:setup": "node scripts/setup-database.js"
   },
   "author": "",
   "license": "ISC",
@@ -14,14 +20,22 @@
     "bcrypt": "^5.1.1",
     "cloudinary": "^2.5.1",
     "cors": "^2.8.5",
+    "csv-parse": "^7.0.3",
+    "csv-stringify": "^6.9.0",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
+    "express-rate-limit": "^8.7.6",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.9.2",
-    "multer": "^1.4.5-lts.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.7",
     "nodemon": "^3.1.9",
+    "otplib": "^13.6.0",
     "razorpay": "^2.9.5",
     "stripe": "^17.5.0",
     "validator": "^13.12.0"
-  }
+  },
+  "workspaces": [
+    "admin"
+  ]
 }

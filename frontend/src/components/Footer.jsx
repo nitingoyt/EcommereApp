@@ -1,42 +1,24 @@
-import React from "react";
+import { Link } from "react-router-dom";
 import { assets } from "../assets/assets";
 
-const Footer = () => {
+export default function Footer() {
   return (
-    <div>
-      <div className="felx flex-col sm:grid grid-cols-[3fr_1fr_1fr] gap-14 my-10 mt-40 text-sm ">
-        <div>
-          <img src={assets.logo} alt="" className="mb-5 w-32" />
-          <p className="w-full md:w-2/3 text-gray-600">
-            Lorem ipsum dolor sit, amet consectetur adipisicing elit. Cumque
-            minus, eaque quos doloribus minima architecto odit aut. Veniam rem
-            delectus ipsum ratione accusamus ea sequi! Delectus quaerat dolor
-            alias ab.
-          </p>
-        </div>
-        <div>
-          <p className="text-xl font-medium mb-5">COMPANY</p>
-          <ul className="felx flex-col gap-1 text-gray-600">
-            <li>Home</li>
-            <li>About us</li>
-            <li>Delivery</li>
-            <li>Privacy Policy</li>
-          </ul>
-        </div>
-        <div>
-            <p className="text-xl font-medium mb-5">GET IN TOUCH</p>
-            <ul className="flex flex-col gap-1 text-gray-600">
-                <li>+91-98113-*****</li>
-                <li>contact@freeforyou.com</li>
-            </ul>
-        </div>
+    <footer className="mt-16 border-t py-8 text-sm text-stone-700">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <Link to="/" aria-label="NEVER home">
+          <img src={assets.logo} alt="NEVER" className="w-28" />
+        </Link>
+        <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-3">
+          <Link to="/collection" className="hover:underline">Shop</Link>
+          <Link to="/about" className="hover:underline">About</Link>
+          <Link to="/orders" className="hover:underline">Order status</Link>
+          <Link to="/info/shipping" className="hover:underline">Shipping</Link>
+          <Link to="/info/returns" className="hover:underline">Returns</Link>
+          <Link to="/info/privacy" className="hover:underline">Privacy</Link>
+          <Link to="/contact" className="hover:underline">Help</Link>
+        </nav>
+        <p className="shrink-0">© {new Date().getFullYear()} NEVER</p>
       </div>
-      <div>
-        <hr />
-        <p className="py-5 text-sm text-center">Copyright 2024@ freeforyou.com - No Rights Reserved. </p>
-      </div>
-    </div>
+    </footer>
   );
-};
-
-export default Footer;
+}

@@ -1,9 +1,12 @@
-import React, { useContext } from "react";
+import { useContext } from "react";
 import { ShopContext } from "../context/ShopContext";
 import Title from "./Title";
 
 const CartTotal = () => {
-  const { currency, delivery_fee, getCartAmount } = useContext(ShopContext);
+  const { currency, delivery_fee, getCartAmount, cartLines } = useContext(ShopContext);
+
+  const subtotal = getCartAmount();
+  const shipping = cartLines.some((line) => line.available) ? delivery_fee : 0;
 
   return (
     <div className="w-full">
@@ -14,18 +17,18 @@ const CartTotal = () => {
         <div className="flex justify-between">
           <p>Subtotal</p>
           <p>
-            {currency} {getCartAmount()}.00
+            {currency}{subtotal.toFixed(2)}
           </p>
         </div>
         <hr />
         <div className="flex justify-between">
             <p>Shipping Fee</p>
-            <p>{currency} {delivery_fee}</p>
+            <p>{currency}{shipping.toFixed(2)}</p>
         </div>
         <hr />
         <div className="flex justify-between">
             <b>Total</b>
-            <b>{currency}{getCartAmount() === 0 ? 0 : getCartAmount() + delivery_fee}</b>
+            <b>{currency}{(subtotal + shipping).toFixed(2)}</b>
         </div>
       </div>
     </div>

@@ -1,4 +1,3 @@
-import React from "react";
 import { assets } from "../assets/assets";
 import { NavLink } from "react-router-dom";
 
@@ -6,6 +5,7 @@ const Sidebar = () => {
     return (
       <div className="w-64 bg-gray-100 h-screen p-4 border-r border-gray-300">
         <div className="space-y-4">
+          <NavLink to="/operations" className="block rounded-md border border-gray-300 p-2 hover:bg-gray-200">Store operations</NavLink>
           <NavLink
             className="flex items-center gap-3 p-2 rounded-md hover:bg-gray-200 border border-gray-300 border-r-0"
             to="/add"

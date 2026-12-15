@@ -1,12 +1,21 @@
 import mongoose from "mongoose";
+import { setServers } from "node:dns/promises";
 
-const connectDB = async () =>{
-    mongoose.connection.on('connected', ()=>{
-        console.log('DB connected')
-    })
-    await mongoose.connect(`mongodb://localhost:27017/neverDB`)
+export default async function connectDB() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("Set MONGODB_URI in backend/.env");
+  }
 
- 
+  try {
+    const dnsServers = process.env.MONGODB_DNS_SERVERS;
+    if (dnsServers && uri.startsWith("mongodb+srv://")) {
+      setServers(dnsServers.split(",").map((server) => server.trim()));
+    }
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+    console.log("MongoDB connected");
+  } catch (error) {
+    const reason = error.code ? `${error.name}, ${error.code}` : error.name;
+    throw new Error(`MongoDB connection failed (${reason}). Check MONGODB_URI and Atlas network access.`, { cause: error });
+  }
 }
-
-export default connectDB;

@@ -1,0 +1,1134 @@
+[
+  {
+    "key": "aaaaa",
+    "name": "Women Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 100,
+    "image": [
+      "/demo-products/p_img1.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1716634345448,
+    "bestseller": true
+  },
+  {
+    "key": "aaaab",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 200,
+    "image": [
+      "/demo-products/p_img2_1.png",
+      "/demo-products/p_img2_2.png",
+      "/demo-products/p_img2_3.png",
+      "/demo-products/p_img2_4.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716621345448,
+    "bestseller": true
+  },
+  {
+    "key": "aaaac",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 220,
+    "image": [
+      "/demo-products/p_img3.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "L",
+      "XL"
+    ],
+    "date": 1716234545448,
+    "bestseller": true
+  },
+  {
+    "key": "aaaad",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 110,
+    "image": [
+      "/demo-products/p_img4.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "XXL"
+    ],
+    "date": 1716621345448,
+    "bestseller": true
+  },
+  {
+    "key": "aaaae",
+    "name": "Women Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 130,
+    "image": [
+      "/demo-products/p_img5.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716622345448,
+    "bestseller": true
+  },
+  {
+    "key": "aaaaf",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 140,
+    "image": [
+      "/demo-products/p_img6.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "L",
+      "XL"
+    ],
+    "date": 1716623423448,
+    "bestseller": true
+  },
+  {
+    "key": "aaaag",
+    "name": "Men Tapered Fit Flat-Front Trousers",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 190,
+    "image": [
+      "/demo-products/p_img7.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "L",
+      "XL"
+    ],
+    "date": 1716621542448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaah",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 140,
+    "image": [
+      "/demo-products/p_img8.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716622345448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaai",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 100,
+    "image": [
+      "/demo-products/p_img9.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716621235448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaaj",
+    "name": "Men Tapered Fit Flat-Front Trousers",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 110,
+    "image": [
+      "/demo-products/p_img10.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "L",
+      "XL"
+    ],
+    "date": 1716622235448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaak",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 120,
+    "image": [
+      "/demo-products/p_img11.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "date": 1716623345448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaal",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 150,
+    "image": [
+      "/demo-products/p_img12.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716624445448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaam",
+    "name": "Women Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 130,
+    "image": [
+      "/demo-products/p_img13.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716625545448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaan",
+    "name": "Boy Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 160,
+    "image": [
+      "/demo-products/p_img14.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716626645448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaao",
+    "name": "Men Tapered Fit Flat-Front Trousers",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 140,
+    "image": [
+      "/demo-products/p_img15.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716627745448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaap",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 170,
+    "image": [
+      "/demo-products/p_img16.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716628845448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaaq",
+    "name": "Men Tapered Fit Flat-Front Trousers",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 150,
+    "image": [
+      "/demo-products/p_img17.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716629945448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaar",
+    "name": "Boy Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 180,
+    "image": [
+      "/demo-products/p_img18.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716631045448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaas",
+    "name": "Boy Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 160,
+    "image": [
+      "/demo-products/p_img19.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716632145448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaat",
+    "name": "Women Palazzo Pants with Waist Belt",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 190,
+    "image": [
+      "/demo-products/p_img20.png"
+    ],
+    "category": "Women",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716633245448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaau",
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 170,
+    "image": [
+      "/demo-products/p_img21.png"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716634345448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaav",
+    "name": "Women Palazzo Pants with Waist Belt",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 200,
+    "image": [
+      "/demo-products/p_img22.png"
+    ],
+    "category": "Women",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716635445448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaaw",
+    "name": "Boy Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 180,
+    "image": [
+      "/demo-products/p_img23.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716636545448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaax",
+    "name": "Boy Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 210,
+    "image": [
+      "/demo-products/p_img24.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716637645448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaay",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 190,
+    "image": [
+      "/demo-products/p_img25.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716638745448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaaz",
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 220,
+    "image": [
+      "/demo-products/p_img26.png"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716639845448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaba",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 200,
+    "image": [
+      "/demo-products/p_img27.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716640945448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabb",
+    "name": "Men Slim Fit Relaxed Denim Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 230,
+    "image": [
+      "/demo-products/p_img28.png"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716642045448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabc",
+    "name": "Women Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 210,
+    "image": [
+      "/demo-products/p_img29.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716643145448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabd",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 240,
+    "image": [
+      "/demo-products/p_img30.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716644245448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabe",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 220,
+    "image": [
+      "/demo-products/p_img31.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716645345448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabf",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 250,
+    "image": [
+      "/demo-products/p_img32.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716646445448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabg",
+    "name": "Girls Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 230,
+    "image": [
+      "/demo-products/p_img33.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716647545448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabh",
+    "name": "Women Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 260,
+    "image": [
+      "/demo-products/p_img34.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716648645448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabi",
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 240,
+    "image": [
+      "/demo-products/p_img35.png"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716649745448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabj",
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 270,
+    "image": [
+      "/demo-products/p_img36.png"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716650845448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabk",
+    "name": "Women Round Neck Cotton Top",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 250,
+    "image": [
+      "/demo-products/p_img37.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716651945448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabl",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 280,
+    "image": [
+      "/demo-products/p_img38.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716653045448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabm",
+    "name": "Men Printed Plain Cotton Shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 260,
+    "image": [
+      "/demo-products/p_img39.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716654145448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabn",
+    "name": "Men Slim Fit Relaxed Denim Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 290,
+    "image": [
+      "/demo-products/p_img40.png"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716655245448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabo",
+    "name": "Men Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 270,
+    "image": [
+      "/demo-products/p_img41.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716656345448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabp",
+    "name": "Boy Round Neck Pure Cotton T-shirt",
+    "description": "An everyday layer with an easy fit. Wear it with denim or your favorite relaxed trousers.",
+    "price": 300,
+    "image": [
+      "/demo-products/p_img42.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716657445448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabq",
+    "name": "Kid Tapered Slim Fit Trouser",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 280,
+    "image": [
+      "/demo-products/p_img43.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716658545448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabr",
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 310,
+    "image": [
+      "/demo-products/p_img44.png"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716659645448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabs",
+    "name": "Men Slim Fit Relaxed Denim Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 290,
+    "image": [
+      "/demo-products/p_img45.png"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716660745448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabt",
+    "name": "Men Slim Fit Relaxed Denim Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 320,
+    "image": [
+      "/demo-products/p_img46.png"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716661845448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabu",
+    "name": "Kid Tapered Slim Fit Trouser",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 300,
+    "image": [
+      "/demo-products/p_img47.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716662945448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabv",
+    "name": "Men Slim Fit Relaxed Denim Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 330,
+    "image": [
+      "/demo-products/p_img48.png"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716664045448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabw",
+    "name": "Kid Tapered Slim Fit Trouser",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 310,
+    "image": [
+      "/demo-products/p_img49.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716665145448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabx",
+    "name": "Kid Tapered Slim Fit Trouser",
+    "description": "A versatile pair with room to move, easy to style with a tee or a casual button-down.",
+    "price": 340,
+    "image": [
+      "/demo-products/p_img50.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716666245448,
+    "bestseller": false
+  },
+  {
+    "key": "aaaby",
+    "name": "Women Zip-Front Relaxed Fit Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 320,
+    "image": [
+      "/demo-products/p_img51.png"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716667345448,
+    "bestseller": false
+  },
+  {
+    "key": "aaabz",
+    "name": "Men Slim Fit Relaxed Denim Jacket",
+    "description": "An easy outer layer for cooler days. Pair it with a tee or knit and everyday denim.",
+    "price": 350,
+    "image": [
+      "/demo-products/p_img52.png"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "date": 1716668445448,
+    "bestseller": false
+  },
+  {
+    "key": "weekend-cotton-tee",
+    "name": "Weekend Cotton Tee",
+    "description": "A soft crew-neck tee with a straight hem and an easy fit. Wear it tucked into chinos or loose with weekend denim.",
+    "price": 34,
+    "image": [
+      "/demo-products/p_img2_1.png",
+      "/demo-products/p_img2_2.png",
+      "/demo-products/p_img2_3.png",
+      "/demo-products/p_img2_4.png"
+    ],
+    "category": "Men",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": true,
+    "date": 1796860800000
+  },
+  {
+    "key": "studio-crew-top",
+    "name": "Studio Crew-Neck Top",
+    "description": "A lightweight crew-neck top for everyday layering. The clean neckline works well under a jacket or worn on its own.",
+    "price": 42,
+    "image": [
+      "/demo-products/p_img13.png"
+    ],
+    "category": "Women",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "bestseller": true,
+    "date": 1796774400000
+  },
+  {
+    "key": "harbor-denim-jacket",
+    "name": "Harbor Denim Jacket",
+    "description": "A relaxed denim jacket with a button front and room to layer. Made for cooler mornings and evenings out.",
+    "price": 98,
+    "image": [
+      "/demo-products/p_img28.png"
+    ],
+    "category": "Men",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": true,
+    "date": 1796688000000
+  },
+  {
+    "key": "city-wide-leg-trouser",
+    "name": "City Wide-Leg Trouser",
+    "description": "A flowing wide-leg trouser with a belted waist. Pair it with a fitted tee during the day or a blouse in the evening.",
+    "price": 76,
+    "image": [
+      "/demo-products/p_img20.png"
+    ],
+    "category": "Women",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": true,
+    "date": 1796601600000
+  },
+  {
+    "key": "playday-tee",
+    "name": "Playday Crew Tee",
+    "description": "An easy crew-neck tee for school days, afternoons outside, and everything in between. Layers comfortably under a sweatshirt.",
+    "price": 26,
+    "image": [
+      "/demo-products/p_img18.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Topwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "bestseller": false,
+    "date": 1796515200000
+  },
+  {
+    "key": "market-tapered-trouser",
+    "name": "Market Tapered Trouser",
+    "description": "A flat-front trouser with a tapered leg. Dress it up with a shirt or keep it casual with sneakers and a tee.",
+    "price": 68,
+    "image": [
+      "/demo-products/p_img10.png"
+    ],
+    "category": "Men",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": false,
+    "date": 1796428800000
+  },
+  {
+    "key": "ridge-zip-jacket",
+    "name": "Ridge Zip Jacket",
+    "description": "A relaxed zip-front jacket with an easy shape for layering over a tee or knit when temperatures drop.",
+    "price": 89,
+    "image": [
+      "/demo-products/p_img26.png"
+    ],
+    "category": "Women",
+    "subCategory": "Winterwear",
+    "sizes": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "bestseller": true,
+    "date": 1796342400000
+  },
+  {
+    "key": "after-school-trouser",
+    "name": "After-School Tapered Trouser",
+    "description": "An everyday tapered trouser for kids, with a neat cut that works for a day out or a more dressed-up afternoon.",
+    "price": 39,
+    "image": [
+      "/demo-products/p_img49.png"
+    ],
+    "category": "Kids",
+    "subCategory": "Bottomwear",
+    "sizes": [
+      "S",
+      "M",
+      "L"
+    ],
+    "bestseller": false,
+    "date": 1796256000000
+  }
+]

@@ -1,28 +1,22 @@
-import React from 'react'
-import Title from '../components/Title'
-import { assets } from '../assets/assets'
-import NewsletterBox from '../components/NewsletterBox'
+import { Link } from "react-router-dom";
+import { assets } from "../assets/assets";
 
-const Contact = () => {
+export default function Contact() {
+  const support = import.meta.env.VITE_SUPPORT_EMAIL;
   return (
-    <div>
-      <div className="text-center text-2xl pt-10 border-t">
-        <Title text1={'SAMPARK'} text2={'US'} />
+    <section className="grid items-center gap-8 border-t pt-10 md:grid-cols-2 md:gap-14">
+      <img className="w-full object-cover" src={assets.contact_img} alt="" />
+      <div>
+        <h1 className="prata-regular text-4xl text-stone-900">NEVER customer care</h1>
+        <p className="mt-5 text-stone-700">
+          Find your order status, tracking details, and available cancellation or return options under My orders.
+          Shipping charges are shown at checkout before you confirm your order.
+        </p>
+        {support && <a className="mt-5 block underline" href={"mailto:" + support}>Contact support</a>}
+        <Link to="/orders" className="mt-6 inline-block border border-stone-900 px-5 py-2 text-sm hover:bg-stone-100">
+          View your orders
+        </Link>
       </div>
-      <div className="my-10 flex flex-col justify-center md:flex-row gap-10 mb-28">
-        <img className='w-full md:max-w-[480px] ' src={assets.contact_img} alt="" />
-        <div className="flex flex-col justify-center items-start gap-6">
-          <p className='font-semibold text-xl text-gray-600'>Our Shop</p>
-          <p className="text-gray-500">160059 Jubliee Walk <br /> 460, Mohali</p>
-          <p className="text-gray-500">Tel: (+91) 98113-***** <br /> Email: admin@never.com </p>
-          <p className="font-semibold text-xl text-gray-600">Carrers at Never</p>
-          <p className="text-gray-500">Learn nothinh about us </p>
-          <button className='border border-black px-8 py-4 text-sm hover:bg-black hover:text-white transition-all duration-500'>Explore Jobs</button>
-        </div>
-      </div>
-      <NewsletterBox/>
-    </div>
-  )
+    </section>
+  );
 }
-
-export default Contact

@@ -1,25 +1,23 @@
 import { assets } from "../assets/assets";
 
-const OurPolicy = () => {
+export default function OurPolicy() {
   return (
-    <div className="flex flex-col sm:flex-row justify-around gap-12 sm:gap-2 text-center py-20 text-xs sm:text-sm md:text-base text-gray-700  ">
+    <div className="grid gap-8 border-y py-10 text-center text-sm text-stone-700 sm:grid-cols-3">
       <div>
-        <img src={assets.exchange_icon} alt="" className="w-12 m-auto mb-5" />
-        <p className="font-semibold">Easy Exchange Sewa</p>
-        <p className="text-gray-400">We Offer free exchange policy</p>
+        <img src={assets.quality_icon} alt="" className="mx-auto mb-3 w-9" />
+        <p className="font-medium">Find your size</p>
+        <p className="mt-1 text-stone-600">Check available sizes on each product page.</p>
       </div>
       <div>
-        <img src={assets.quality_icon} alt="" className="w-12 m-auto mb-5" />
-        <p className="font-semibold">Lifetime Return Policy </p>
-        <p className="text-gray-400">We give life time return policy</p>
+        <img src={assets.exchange_icon} alt="" className="mx-auto mb-3 w-9" />
+        <p className="font-medium">Cash on delivery</p>
+        <p className="mt-1 text-stone-600">The checkout shows the full total, including delivery.</p>
       </div>
       <div>
-        <img src={assets.support_img } alt="" className="w-12 m-auto mb-5" />
-        <p className="font-semibold">Best Customer Sewa</p>
-        <p className="text-gray-400">We offer 24/7 customer sewa</p>
+        <img src={assets.support_img} alt="" className="mx-auto mb-3 w-9" />
+        <p className="font-medium">Track your order</p>
+        <p className="mt-1 text-stone-600">Sign in to see order updates in your account.</p>
       </div>
     </div>
   );
-};
-
-export default OurPolicy;
+}
