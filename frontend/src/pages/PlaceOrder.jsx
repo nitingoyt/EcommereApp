@@ -91,9 +91,13 @@ const PlaceOrder = () => {
       }
       navigate("/orders", { replace: true });
     } catch (error) {
-      if (error.response?.status === 409 && Number.isSafeInteger(error.response.data.quote)) {
+      if (error.response?.data?.paymentSetupFailed) {
+        resetQuote();
+        setCanRetry(false);
+      } else if (error.response?.status === 409 && Number.isSafeInteger(error.response.data.quote)) {
         const total = error.response.data.quote;
         checkout.current.expectedTotalCents = total;
+        checkout.current.checkoutId = crypto.randomUUID();
         setQuote(total);
         setDiscount(error.response.data.discountCents ?? 0);
         setCanRetry(false);

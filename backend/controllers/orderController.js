@@ -1,9 +1,10 @@
+import { createHash } from "node:crypto";
 import mongoose from "mongoose";
 import { sendEmail } from "../services/email.js";
 import { getOption } from "../services/variants.js";
 import promotionModel from "../models/promotionModel.js";
 import { calculatePromotion } from "../services/promotions.js";
-import { openPayment, onlinePaymentsEnabled, storefrontCurrency } from "../services/onlinePayments.js";
+import { createPaymentSession, openPayment, onlinePaymentsEnabled, storefrontCurrency } from "../services/onlinePayments.js";
 import validator from "validator";
 import orderModel, { orderStatuses } from "../models/orderModel.js";
 import productModel from "../models/productModel.js";
@@ -57,16 +58,19 @@ const placeOrder = async (req, res) => {
     lines.add(key);
   }
 
-  const orderReference = checkoutId ? { userId, checkoutId } : null;
+  const orderReference = { userId, checkoutId };
+  const paymentOrderId = paymentMethod === "STRIPE"
+    ? createHash("sha256").update(userId + "|" + checkoutId).digest("hex").slice(0, 24)
+    : undefined;
 
   try {
-    const result = await mongoose.connection.transaction(async (session) => {
+    const checkout = (paymentSession) => mongoose.connection.transaction(async (session) => {
       const user = await userModel.findById(userId).session(session);
       if (!user) throw new CheckoutError("Your account could not be found");
 
-      if (orderReference) {
+      if (!quoteOnly) {
         const existing = await orderModel.findOne(orderReference).session(session);
-        if (existing && !quoteOnly) {
+        if (existing) {
           if (existing.paymentMethod !== paymentMethod) throw new CheckoutError("This checkout already uses a different payment method.");
           return { orderId: existing.id, cartData: user.cartData, pendingOrder: existing.status === "Awaiting payment" ? existing : null };
         }
@@ -114,6 +118,11 @@ const placeOrder = async (req, res) => {
       const minimum = currency === "inr" ? 100 : 50;
       if (paymentMethod === "STRIPE" && total < minimum) throw new CheckoutError("The total is below the minimum for online payment.");
       if (quoteOnly === true || total !== expectedTotalCents) return { quote: total, discountCents };
+
+      const deliveryAddress = Object.fromEntries(addressFields.map((key) => [key, address[key].trim()]));
+      if (paymentMethod === "STRIPE" && !paymentSession) {
+        return { preparePayment: { id: paymentOrderId, amount: total / 100, currency, address: deliveryAddress } };
+      }
       if (offer) {
         const claimed = await promotionModel.updateOne({ _id: offer.id, uses: offer.uses }, { $inc: { uses: 1 } }, { session });
         if (!claimed.modifiedCount) throw new CheckoutError("This offer changed. Review your updated order.");
@@ -129,14 +138,16 @@ const placeOrder = async (req, res) => {
       }
 
       const order = new orderModel({
+        _id: paymentOrderId,
         stockReserved: true,
         userId,
         checkoutId,
         items: orderItems,
         amount: total / 100,
         currency,
-        address: Object.fromEntries(addressFields.map((key) => [key, address[key].trim()])),
+        address: deliveryAddress,
         paymentMethod,
+        stripeSessionId: paymentSession?.id,
         status: paymentMethod === "STRIPE" ? "Awaiting payment" : "Order Placed",
         promotionId: offer?.id,
         promotionCode: offer?.code,
@@ -149,11 +160,31 @@ const placeOrder = async (req, res) => {
       return { orderId: order.id, cartData, receiptAmount: paymentMethod === "COD" ? order.amount : undefined,
         pendingOrder: paymentMethod === "STRIPE" ? order : null };
     });
+
+    let result = await checkout();
+    let paymentSession;
+    if (result.preparePayment) {
+      // Keep the hosted URL private until the second transaction commits the order and stock.
+      try {
+        paymentSession = await createPaymentSession(result.preparePayment);
+        if (paymentSession.status !== "open" || !paymentSession.url ||
+            paymentSession.amount_total !== expectedTotalCents || paymentSession.currency !== currency) {
+          throw new Error("Stripe did not return the expected open Checkout Session");
+        }
+      } catch {
+        return res.status(503).json({ success: false, paymentSetupFailed: true,
+          message: "Online payment could not start. Try again or choose cash on delivery." });
+      }
+      result = await checkout(paymentSession);
+    }
     if (result.quote !== undefined) {
       return res.status(quoteOnly === true ? 200 : 409).json({ success: quoteOnly === true, quote: result.quote, discountCents: result.discountCents, message: "Review the updated total before confirming." });
     }
     const { receiptAmount, pendingOrder, ...response } = result;
     if (pendingOrder) {
+      if (paymentSession?.id === pendingOrder.stripeSessionId && paymentSession?.url) {
+        return res.json({ success: true, ...response, paymentUrl: paymentSession.url });
+      }
       let paymentUrl;
       try {
         paymentUrl = await openPayment(pendingOrder);

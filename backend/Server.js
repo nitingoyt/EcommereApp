@@ -41,7 +41,11 @@ app.use("/uploads", express.static(uploadDirectory));
 app.use("/demo-products", express.static(fromBackend("./demo/images/")));
 
 app.get("/", (req, res) => res.send("API Running"));
-app.get("/api/health", (req, res) => res.json({ database: databaseReady() ? "connected" : "unavailable" }));
+app.get("/api/health", (req, res) => {
+  const ready = databaseReady();
+  res.set("Cache-Control", "no-store").status(ready ? 200 : 503)
+    .json({ database: ready ? "connected" : "unavailable" });
+});
 
 app.get("/api/product/list", (req, res, next) => {
   if (databaseReady()) return next();
@@ -85,7 +89,10 @@ async function initializeDatabase() {
     }
     databaseInitialized = true;
   } catch (error) {
-    console.error(error.cause ? error.message : `Database setup failed (${error.code ?? error.name})`);
+    const setupFailure = error.code === 85 || error.code === 86
+      ? `Database setup failed (${error.code}): an existing index conflicts with the application schema.`
+      : `Database setup failed (${error.code ?? error.name})`;
+    console.error(error.cause ? error.message : setupFailure);
     await mongoose.disconnect();
     setTimeout(initializeDatabase, 30000).unref();
   }

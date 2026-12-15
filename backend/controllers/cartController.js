@@ -1,4 +1,4 @@
-import { isObjectIdOrHexString } from "mongoose";
+import mongoose, { isObjectIdOrHexString } from "mongoose";
 import productModel from "../models/productModel.js";
 import { getOption } from "../services/variants.js";
 import userModel from "../models/userModel.js";
@@ -59,25 +59,35 @@ const mergeGuestCart = async (req, res) => {
     return res.json({ success: false, message: "Invalid guest cart" });
   }
   try {
-    const ids = Object.keys(guestCart).filter(isObjectIdOrHexString);
-    const products = await productModel.find({ _id: { $in: ids } }).select("sizes variants");
-    const quantities = {};
-    for (const product of products) {
-      const sizes = guestCart[product.id];
-      for (const [size, quantity] of Object.entries(sizes ?? {})) {
-        if (validSize(size) && getOption(product, size) && Number.isSafeInteger(quantity) && quantity > 0) {
-          quantities[`cartData.${product.id}.${size}`] = quantity;
+    const cartData = await mongoose.connection.transaction(async (session) => {
+      const user = await userModel.findById(req.userId).select("cartData +mergedGuestCarts").session(session);
+      if (!user) return null;
+      const cart = user.cartData ?? {};
+      const previousMerges = user.mergedGuestCarts ?? [];
+      if (previousMerges.includes(mergeId)) return cart;
+
+      const ids = Object.keys(guestCart).filter(isObjectIdOrHexString);
+      const products = await productModel.find({ _id: { $in: ids } }).select("sizes variants stock").session(session);
+      for (const product of products) {
+        for (const [size, quantity] of Object.entries(guestCart[product.id] ?? {})) {
+          if (!validSize(size) || !getOption(product, size) || !Number.isSafeInteger(quantity) || quantity < 1) continue;
+          const existing = cart[product.id]?.[size] ?? 0;
+          const remaining = Math.max(0, (product.stock?.get(size) ?? 0) - existing);
+          const added = Math.min(remaining, quantity);
+          if (added > 0) {
+            cart[product.id] ??= {};
+            cart[product.id][size] = existing + added;
+          }
         }
       }
-    }
-    if (!Object.keys(quantities).length) return getUserCart(req, res);
-    const user = await userModel.findOneAndUpdate(
-      { _id: req.userId, mergedGuestCarts: { $ne: mergeId } },
-      { $inc: quantities, $push: { mergedGuestCarts: { $each: [mergeId], $slice: -30 } } },
-      { new: true },
-    ).select("cartData");
-    if (!user) return getUserCart(req, res);
-    res.json({ success: true, cartData: user.cartData });
+      await userModel.updateOne({ _id: user.id }, {
+        $set: { cartData: cart },
+        $push: { mergedGuestCarts: { $each: [mergeId], $slice: -30 } },
+      }, { session });
+      return cart;
+    });
+    if (!cartData) return res.status(401).json({ success: false, message: "Please sign in again" });
+    res.json({ success: true, cartData });
   } catch {
     res.status(500).json({ success: false, message: "Could not combine your carts" });
   }

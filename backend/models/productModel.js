@@ -25,7 +25,7 @@ const productSchema = new mongoose.Schema({
     date: { type: Number, required: true }
 });
 
-productSchema.index({ "variants.sku": 1 }, { unique: true, partialFilterExpression: { "variants.sku": { $type: "string" } } });
+productSchema.index({ "variants.sku": 1 }, { unique: true, sparse: true });
 productSchema.index({ date: -1, _id: 1 });
 productSchema.index({ price: 1, _id: 1 });
 

@@ -14,16 +14,9 @@ export function onlinePaymentsEnabled() {
 
 const stripe = () => new Stripe(process.env.STRIPE_SECRET_KEY, { timeout: 8000, maxNetworkRetries: 1 });
 
-export async function openPayment(order) {
-  const client = stripe();
-  if (order.stripeSessionId) {
-    const existing = await client.checkout.sessions.retrieve(order.stripeSessionId);
-    return existing.status === "open" ? existing.url : null;
-  }
-
-  // Keep the provider key and request stable when a browser retries.
+export async function createPaymentSession(order) {
   const storefront = new URL("/orders", process.env.STOREFRONT_URL).href;
-  const session = await client.checkout.sessions.create({
+  return stripe().checkout.sessions.create({
     mode: "payment",
     adaptive_pricing: { enabled: false },
     customer_email: order.address.email,
@@ -39,6 +32,15 @@ export async function openPayment(order) {
       quantity: 1,
     }],
   }, { idempotencyKey: "never-order-" + order.id });
+}
+
+export async function openPayment(order) {
+  if (order.stripeSessionId) {
+    const existing = await stripe().checkout.sessions.retrieve(order.stripeSessionId);
+    return existing.status === "open" ? existing.url : null;
+  }
+
+  const session = await createPaymentSession(order);
   await orderModel.updateOne({ _id: order.id, paymentMethod: "STRIPE" }, { $set: { stripeSessionId: session.id } });
   return session.status === "open" ? session.url : null;
 }
