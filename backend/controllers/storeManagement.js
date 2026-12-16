@@ -5,6 +5,7 @@ import orderModel from "../models/orderModel.js";
 import productModel from "../models/productModel.js";
 import promotionModel from "../models/promotionModel.js";
 import { storefrontCurrency } from "../services/onlinePayments.js";
+import { storefrontActivity } from "./shopAnalytics.js";
 import { getOption } from "../services/variants.js";
 
 export async function reports(req, res) {
@@ -17,7 +18,10 @@ export async function reports(req, res) {
     { $facet: {
       totals: [{ $group: { _id: null, orders: { $sum: 1 }, sales: { $sum: "$amount" },
         collected: { $sum: { $cond: ["$payment", "$amount", 0] } },
-        returns: { $sum: { $cond: [{ $in: ["$status", ["Return requested", "Returned"]] }, 1, 0] } } } }],
+        returns: { $sum: { $cond: [{ $or: [
+          { $in: ["$status", ["Return requested", "Returned"]] },
+          { $gt: [{ $size: { $filter: { input: { $ifNull: ["$returns", []] }, cond: { $ne: ["$$this.status", "Declined"] } } } }, 0] },
+        ] }, 1, 0] } } } }],
       styles: [{ $match: { status: { $ne: "Returned" } } }, { $unwind: "$items" }, { $group: {
         _id: { product: "$items._id", sku: { $ifNull: ["$items.sku", "$items.size"] }, size: "$items.size", color: "$items.color" },
         name: { $first: "$items.name" }, units: { $sum: "$items.quantity" },
@@ -33,7 +37,7 @@ export async function reports(req, res) {
     row.stock > 0 && !sold.has(row.id + "|" + row.sku) && !sold.has(row.id + "|" + row.key))
     .sort((a, b) => b.stock - a.stock).slice(0, 20)
     .map(({ product: name, stock, sku }) => ({ name, stock, sku }));
-  res.json({ totals: summary.totals[0] ?? {}, styles: summary.styles, slow, currency });
+  res.json({ totals: summary.totals[0] ?? {}, styles: summary.styles, slow, currency, activity: await storefrontActivity(since) });
 }
 
 export async function listPromotions(req, res) {

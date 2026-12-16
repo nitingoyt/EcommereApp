@@ -4,6 +4,8 @@ export const orderStatuses = ["Order Placed", "Packing", "Shipped", "Out for del
 
 const orderSchema = new mongoose.Schema({
     userId: {type:String, required:true},
+    guest: {type:Boolean, default:false},
+    returns: {type:Array, default:[]},
     checkoutId: {type:String},
     promotionId: {type:mongoose.Schema.Types.ObjectId},
     promotionCode: {type:String},
@@ -15,7 +17,9 @@ const orderSchema = new mongoose.Schema({
     amount: {type:Number, required:true},
     currency: {type:String, enum:["usd", "inr"], default:"usd"},
     address: {type:Object, required:true},
+    delivery: {type:Object},
     status: {type:String, required:true, default:"Order Placed"},
+    trackingLink: {type:String, default:""},
     trackingNumber: {type:String, default:""},
     paymentMethod: {type:String, required:true},
     payment: {type:Boolean, required:true, default:false},

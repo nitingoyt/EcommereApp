@@ -1,13 +1,14 @@
 import { unlink } from "node:fs/promises";
 import { isObjectIdOrHexString } from "mongoose";
 import { catalogOptions, readCatalogQuery, stockKeysAbove } from "../services/catalogQuery.js";
+import { storefrontCurrency } from "../services/onlinePayments.js";
 import { parseVariants } from "../services/variants.js";
 import orderModel from "../models/orderModel.js";
 import productModel from "../models/productModel.js";
 
 const addProduct = async (req, res) => {
   const { name, description, price, category, subCategory, sizes, bestseller, stock, id, version,
-    material, care, measurements } = req.body;
+    material, care, measurements, dimensionsCm, fit, modelHeightCm, modelSize } = req.body;
   const images = ["image1", "image2", "image3", "image4"].flatMap((field) => req.files?.[field] ?? []);
   let saved = false;
 
@@ -15,9 +16,11 @@ const addProduct = async (req, res) => {
     let selectedSizes;
     let counts;
     let garmentMeasurements;
+    let dimensions;
     try {
       selectedSizes = JSON.parse(sizes);
       counts = JSON.parse(stock);
+      if (dimensionsCm !== undefined) dimensions = JSON.parse(dimensionsCm);
       if (measurements !== undefined) garmentMeasurements = JSON.parse(measurements);
     } catch {
       return res.json({ success: false, message: "Select the available product sizes" });
@@ -52,6 +55,37 @@ const addProduct = async (req, res) => {
             return typeof value !== "string" || value.length > 240;
           })))) {
       return res.status(400).json({ success: false, message: "Check your fabric, care, and measurement details." });
+    }
+    if (dimensionsCm !== undefined) {
+      if (!dimensions || typeof dimensions !== "object" || Array.isArray(dimensions)) {
+        return res.status(400).json({ success: false, message: "Enter garment dimensions in centimetres." });
+      }
+      const rows = {};
+      for (const size of details.sizes) {
+        if (!Object.hasOwn(dimensions, size)) continue;
+        const row = dimensions[size];
+        if (!row || typeof row !== "object" || Array.isArray(row) || Object.entries(row).some(([key, value]) =>
+          !["chest", "waist", "length"].includes(key) || !Number.isFinite(value) || value <= 0 || value > 350)) {
+          return res.status(400).json({ success: false, message: "Garment dimensions must be between 0 and 350 cm." });
+        }
+        if (Object.keys(row).length) rows[size] = row;
+      }
+      details.dimensionsCm = rows;
+    }
+    if (fit !== undefined) {
+      if (!["", "Slim", "Regular", "Relaxed", "Oversized"].includes(fit)) return res.status(400).json({ success: false, message: "Choose a listed fit." });
+      details.fit = fit;
+    }
+    if (modelHeightCm !== undefined) {
+      const height = modelHeightCm === "" ? null : Number(modelHeightCm);
+      if (height !== null && (!Number.isFinite(height) || height < 50 || height > 250)) {
+        return res.status(400).json({ success: false, message: "Enter the model's height in centimetres." });
+      }
+      details.modelHeightCm = height;
+    }
+    if (modelSize !== undefined) {
+      if (modelSize !== "" && !details.sizes.includes(modelSize)) return res.status(400).json({ success: false, message: "Model size must be one of the selected sizes." });
+      details.modelSize = modelSize;
     }
     if (material !== undefined) details.material = material.trim();
     if (care !== undefined) details.care = care.trim();
@@ -130,10 +164,10 @@ const listProducts = async (req, res) => {
     if (req.query.page !== undefined) {
       const { filter, sort, skip, limit } = readCatalogQuery(req.query);
       const products = await productModel.find(filter).sort(sort).skip(skip).limit(limit + 1);
-      return res.json({ success: true, products: products.slice(0, limit), hasNext: products.length > limit });
+      return res.json({ success: true, products: products.slice(0, limit), hasNext: products.length > limit, currency: storefrontCurrency() });
     }
     const products = await productModel.find({}).sort({ date: -1, _id: 1 });
-    res.json({ success: true, products });
+    res.json({ success: true, products, currency: storefrontCurrency() });
   } catch {
     res.status(500).json({ success: false, message: "Could not load the catalog" });
   }
@@ -148,7 +182,7 @@ const listAdminProducts = async (req, res) => {
       },
     } : {};
     const products = await productModel.find(filter).sort({ date: -1, _id: 1 }).skip((page - 1) * 25).limit(26);
-    res.json({ success: true, products: products.slice(0, 25), hasNext: products.length > 25 });
+    res.json({ success: true, products: products.slice(0, 25), hasNext: products.length > 25, currency: storefrontCurrency() });
   } catch {
     res.status(500).json({ success: false, message: "Could not load products" });
   }
@@ -194,3 +228,8 @@ const lookupProducts = async (req, res) => {
 };
 
 export { lookupProducts, addProduct, listProducts, listAdminProducts, removeProduct, singleProduct };
+
+export async function catalogColors(req, res) {
+  const colors = await productModel.distinct("variants.color");
+  res.json({ colors: colors.filter((color) => typeof color === "string").sort((a, b) => a.localeCompare(b)).slice(0, 150) });
+}

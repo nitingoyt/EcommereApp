@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import mongoose from "mongoose";
 import orderModel from "../models/orderModel.js";
 import productModel from "../models/productModel.js";
+import { dispatchOrderEmail, guestOrderPath } from "./orderAccess.js";
 import promotionModel from "../models/promotionModel.js";
 
 export function storefrontCurrency() {
@@ -15,14 +16,15 @@ export function onlinePaymentsEnabled() {
 const stripe = () => new Stripe(process.env.STRIPE_SECRET_KEY, { timeout: 8000, maxNetworkRetries: 1 });
 
 export async function createPaymentSession(order) {
-  const storefront = new URL("/orders", process.env.STOREFRONT_URL).href;
+  const returnUrl = (payment) => new URL(order.guest ? guestOrderPath(order.id, payment) : "/orders?payment=" + payment,
+    process.env.STOREFRONT_URL).href;
   return stripe().checkout.sessions.create({
     mode: "payment",
     adaptive_pricing: { enabled: false },
     customer_email: order.address.email,
     client_reference_id: order.id,
-    success_url: storefront + "?payment=return",
-    cancel_url: storefront + "?payment=cancel",
+    success_url: returnUrl("return"),
+    cancel_url: returnUrl("cancel"),
     line_items: [{
       price_data: {
         currency: order.currency,
@@ -59,7 +61,7 @@ export async function stripeWebhook(req, res) {
   const payment = event.data.object;
   if (!mongoose.isObjectIdOrHexString(payment.client_reference_id)) return res.sendStatus(200);
   try {
-    await mongoose.connection.transaction(async (session) => {
+    const paidOrder = await mongoose.connection.transaction(async (session) => {
       const order = await orderModel.findOne({
         _id: payment.client_reference_id, paymentMethod: "STRIPE", status: "Awaiting payment",
         $or: [{ stripeSessionId: payment.id }, { stripeSessionId: { $exists: false } }],
@@ -85,7 +87,9 @@ export async function stripeWebhook(req, res) {
       } else return;
       order.stripeSessionId = payment.id;
       await order.save({ session });
+      return order.payment ? order : null;
     });
+    if (paidOrder) dispatchOrderEmail(paidOrder, "Your NEVER order", "Payment confirmed for order " + paidOrder.id);
     res.sendStatus(200);
   } catch {
     res.sendStatus(503);

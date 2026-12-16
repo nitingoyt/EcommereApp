@@ -51,7 +51,7 @@ export default function OrderLineActions({ item, reload }) {
   return <div className="mt-3 text-sm">
     {exchange && <p>Exchange {exchange.status.toLowerCase()} · {[exchange.color, exchange.size].filter(Boolean).join(" / ")} × {exchange.quantity}</p>}
     {item.status === "Delivered" && <div className="flex flex-wrap gap-3">
-      {(!exchange || exchange.status === "Declined") && <button type="button" disabled={busy} className="underline" onClick={showReplacements}>Request exchange</button>}
+      {(!exchange || exchange.status === "Declined") && !item.returns?.some((entry) => entry.status !== "Declined") && <button type="button" disabled={busy} className="underline" onClick={showReplacements}>Request exchange</button>}
       <button type="button" className="underline" disabled={busy} onClick={() => setMode("review")}>Write a fit review</button>
     </div>}
     {mode && <form onSubmit={submit} className="mt-3 flex flex-col items-start gap-2">
@@ -88,6 +88,7 @@ OrderLineActions.propTypes = {
     size: PropTypes.string,
     option: PropTypes.string,
     quantity: PropTypes.number.isRequired,
+    returns: PropTypes.arrayOf(PropTypes.shape({ status: PropTypes.string })),
     exchange: PropTypes.shape({
       status: PropTypes.string.isRequired,
       color: PropTypes.string,

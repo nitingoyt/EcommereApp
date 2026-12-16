@@ -3,11 +3,11 @@ import PropTypes from "prop-types";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
+import { trackShopEvent } from "../shopAnalytics";
 import { backendUrl } from "../config";
 
 const ShopContext = createContext();
-const currency = import.meta.env.VITE_STORE_CURRENCY === "inr" ? "₹" : "$";
-const delivery_fee = 35;
+const initialCurrency = import.meta.env.VITE_STORE_CURRENCY === "inr" ? "₹" : "$";
 const guestKey = "neverGuestCart";
 const wishlistKey = "neverWishlist";
 
@@ -45,6 +45,7 @@ const ShopContextProvider = ({ children }) => {
   const [search, setSearch] = useState("");
   const [showSearch, setShowSearch] = useState(true);
   const [cartItems, setCartItems] = useState(() => readGuest().cart ?? {});
+  const [currency, setCurrency] = useState(initialCurrency);
   const [products, setProducts] = useState([]);
   const [cartProducts, setCartProducts] = useState([]);
   const [catalogStatus, setCatalogStatus] = useState("loading");
@@ -98,6 +99,7 @@ const ShopContextProvider = ({ children }) => {
         const { data } = await axios.get(backendUrl + "/api/product/list", { signal: controller.signal, params: { page: 1, limit: 12 } });
         if (!data.success) throw new Error(data.message);
         setProducts(data.products);
+        if (data.currency) setCurrency(data.currency === "inr" ? "₹" : "$");
         setCatalogStatus(data.demoPreview ? "demo" : "ready");
         if (data.demoPreview) retry = setTimeout(loadCatalog, 20000);
       } catch (error) {
@@ -129,6 +131,13 @@ const ShopContextProvider = ({ children }) => {
       });
   }, [cartRequest, catalogStatus, token]);
 
+  const clearGuestCart = () => {
+    guestCart.current = {};
+    mergeId.current = null;
+    try { localStorage.removeItem(guestKey); } catch { /* The in-memory cart is cleared. */ }
+    setCartItems({});
+  };
+
   const updateGuestQuantity = (itemId, size, quantity) => {
     const sizes = { ...guestCart.current[itemId] };
     if (quantity > 0) sizes[size] = quantity;
@@ -146,13 +155,18 @@ const ShopContextProvider = ({ children }) => {
       toast.error("Select a product size");
       return false;
     }
-    if (token) return cartRequest("add", { itemId, size }, token);
+    if (token) {
+      const added = await cartRequest("add", { itemId, size }, token);
+      if (added) trackShopEvent("add_to_cart", itemId);
+      return added;
+    }
     const quantity = (guestCart.current[itemId]?.[size] ?? 0) + 1;
     if (quantity > stock) {
       toast.error("Your cart already contains all available units in that size.");
       return false;
     }
     updateGuestQuantity(itemId, size, quantity);
+    trackShopEvent("add_to_cart", itemId);
     return true;
   };
 
@@ -194,9 +208,9 @@ const ShopContextProvider = ({ children }) => {
 
   const value = {
     savedIds, toggleSaved,
-    products, catalogStatus, currency, delivery_fee, search, setSearch, showSearch, setShowSearch,
+    products, catalogStatus, currency, search, setSearch, showSearch, setShowSearch,
     cartLines, cartReady, addToCart, getCartCount, updateQuantity, getCartAmount,
-    navigate, backendUrl, token, setToken, setCartItems,
+    navigate, backendUrl, token, setToken, setCartItems, clearGuestCart,
   };
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

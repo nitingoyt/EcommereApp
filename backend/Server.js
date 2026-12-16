@@ -3,7 +3,8 @@ import cors from "cors";
 import "dotenv/config";
 import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
-import { onlinePaymentsEnabled, stripeWebhook } from "./services/onlinePayments.js";
+import { onlinePaymentsEnabled, storefrontCurrency, stripeWebhook } from "./services/onlinePayments.js";
+import { deliveryQuote } from "./services/delivery.js";
 import connectDB from "./config/mongodb.js";
 import { demoProducts, seedDemoCatalog } from "./demo/catalog.js";
 import { uploadDirectory } from "./middleware/multer.js";
@@ -16,6 +17,8 @@ import userRouter from "./routes/userRoute.js";
 import productRouter from "./routes/productRoute.js";
 import cartRouter from "./routes/cartRoutes.js";
 import orderRouter from "./routes/orderRoute.js";
+import { recordShopEvent } from "./controllers/shopAnalytics.js";
+import shopEventModel from "./models/shopEventModel.js";
 import orderModel from "./models/orderModel.js";
 import productModel from "./models/productModel.js";
 import userModel from "./models/userModel.js";
@@ -37,6 +40,15 @@ app.post("/api/webhooks/stripe", express.raw({ type: "application/json" }), stri
 app.use("/api/store/catalog.csv", express.json({ limit: "700kb" }));
 app.use(express.json());
 app.get("/api/payment-methods", (req, res) => res.json({ online: onlinePaymentsEnabled() }));
+app.get("/api/delivery/quote", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const quote = deliveryQuote(req.query.country, req.query.postalCode);
+    res.status(quote.message ? 422 : 200).json(quote);
+  } catch {
+    res.status(503).json({ message: "Delivery estimates are temporarily unavailable." });
+  }
+});
 app.use("/uploads", express.static(uploadDirectory));
 app.use("/demo-products", express.static(fromBackend("./demo/images/")));
 
@@ -49,7 +61,7 @@ app.get("/api/health", (req, res) => {
 
 app.get("/api/product/list", (req, res, next) => {
   if (databaseReady()) return next();
-  res.json({ success: true, ...listDemo(demoProducts, req.query), demoPreview: true });
+  res.json({ success: true, ...listDemo(demoProducts, req.query), demoPreview: true, currency: storefrontCurrency() });
 });
 
 app.post("/api/product/lookup", (req, res, next) => {
@@ -62,6 +74,8 @@ app.use("/api", (req, res, next) => {
   if (databaseReady() || ["/user/login", "/user/session", "/user/admin", "/user/admin/session", "/user/admin/logout"].includes(req.path)) return next();
   res.status(503).json({ success: false, message: "The database is temporarily unavailable. Please try again shortly." });
 });
+app.post("/api/storefront/event", (req, res, next) => recordShopEvent(req, res).catch((error) =>
+  next(Object.assign(new Error("Could not record storefront activity."), { status: 500, cause: error }))));
 app.use("/api/store", storeManagement);
 app.use("/api/user", userRouter);
 app.use("/api/product", productRouter);
@@ -82,7 +96,7 @@ app.get(["/admin", "/admin/add", "/admin/list", "/admin/orders", "/admin/operati
 async function initializeDatabase() {
   try {
     await connectDB();
-    await Promise.all([orderModel.init(), productModel.init(), userModel.init(), promotionModel.init(), fitReviewModel.init(), stockAlertModel.init()]);
+    await Promise.all([orderModel.init(), productModel.init(), userModel.init(), promotionModel.init(), fitReviewModel.init(), stockAlertModel.init(), shopEventModel.init()]);
     if (process.env.SEED_DEMO_CATALOG === "true" && !await productModel.exists({})) {
       const { upsertedCount } = await seedDemoCatalog();
       if (upsertedCount) console.log(`Added ${upsertedCount} demo products`);

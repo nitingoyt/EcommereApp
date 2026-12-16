@@ -1,8 +1,10 @@
 import { useContext, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams } from "react-router-dom";
 import { ShopContext } from "../context/ShopContext";
 import { Link } from "react-router-dom";
 import SaveProductButton from "../components/SaveProductButton";
+import { trackShopEvent } from "../shopAnalytics";
+import DeliveryCheck from "../components/DeliveryCheck";
 import FitReviews from "../components/FitReviews";
 import { toast } from "react-toastify";
 import RelatedProducts from "../components/RelatedProducts";
@@ -37,7 +39,8 @@ const ProductDetails = ({ product: productData }) => {
   const { currency, addToCart, token } = useContext(ShopContext);
   const variants = productData.variants ?? [];
   const colors = [...new Set(variants.map((row) => row.color))];
-  const [selectedColor, setColor] = useState("");
+  const [search] = useSearchParams();
+  const [selectedColor, setColor] = useState(search.get("color") ?? "");
   const color = colors.includes(selectedColor) ? selectedColor : colors[0];
   const [selectedImage, setImage] = useState(null);
   const image = selectedImage ?? productData.image[variants.find((row) => row.color === color)?.imageIndex ?? 0];
@@ -56,7 +59,9 @@ const ProductDetails = ({ product: productData }) => {
       toast.error(error.response?.data?.message ?? "Could not subscribe.");
     }
   }
-  const measuredSizes = productData.sizes.filter((item) => productData.measurements?.[item]);
+  const id = productData._id;
+  useEffect(() => { trackShopEvent("product_view", id); }, [id]);
+  const measuredSizes = productData.sizes.filter((item) => productData.dimensionsCm?.[item] || productData.measurements?.[item]);
 
   return (
     <div className="border-t-2 pt-10 transition-opacity ease-in duration-500 opacity-100">
@@ -122,15 +127,26 @@ const ProductDetails = ({ product: productData }) => {
           {!(variants.length ? variants : productData.sizes.map((sku) => ({ sku }))).some(({ sku }) => productData.stock?.[sku] > 0) &&
             <p className="mt-3 text-sm">This style is currently out of stock.</p>}
           {added && <span role="status"><Link to="/cart" className="ml-4 text-sm underline">View cart</Link></span>}
+          <DeliveryCheck />
           <details className="mt-8 border-y py-3 text-sm">
             <summary className="cursor-pointer font-medium">Size guide</summary>
+            {productData.fit && <p className="mt-3">Fit · {productData.fit}</p>}
+            {(productData.modelHeightCm || productData.modelSize) && <p className="mt-3">
+              {productData.modelHeightCm && "Model height " + productData.modelHeightCm + " cm"}
+              {productData.modelHeightCm && productData.modelSize && " · "}
+              {productData.modelSize && "Wearing size " + productData.modelSize}
+            </p>}
             {measuredSizes.length ? (
               <>
                 <p className="mt-3">Compare these garment measurements with a piece you already own.</p>
                 <table className="mt-3 w-full text-left">
-                  <thead><tr><th scope="col">Size</th><th scope="col">Garment measurements</th></tr></thead>
+                  <thead><tr>{["Size", "Chest (cm)", "Waist (cm)", "Length (cm)"].map((label) =>
+                    <th key={label} scope="col" className="pb-2 pr-2">{label}</th>)}</tr></thead>
                   <tbody>{measuredSizes.map((item) => <tr className="border-t" key={item}>
-                    <th scope="row" className="py-2 pr-3">{item}</th><td>{productData.measurements[item]}</td>
+                    <th scope="row" className="py-2 pr-3">{item}</th>
+                    {productData.dimensionsCm?.[item] ? ["chest", "waist", "length"].map((field) => (
+                      <td key={field}>{productData.dimensionsCm[item][field] ?? "—"}</td>
+                    )) : <td colSpan={3}>{productData.measurements?.[item]}</td>}
                   </tr>)}</tbody>
                 </table>
               </>
@@ -162,6 +178,10 @@ ProductDetails.propTypes = {
     material: PropTypes.string,
     care: PropTypes.string,
     measurements: PropTypes.objectOf(PropTypes.string),
+    dimensionsCm: PropTypes.objectOf(PropTypes.object),
+    fit: PropTypes.string,
+    modelHeightCm: PropTypes.number,
+    modelSize: PropTypes.string,
     category: PropTypes.string.isRequired,
     subCategory: PropTypes.string.isRequired,
   }).isRequired,

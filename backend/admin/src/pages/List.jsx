@@ -2,13 +2,14 @@ import Add from "./Add";
 import PropTypes from "prop-types";
 import axios from "axios";
 import { useCallback, useEffect, useState } from "react";
-import { backendUrl, currency, getProductImage } from "../config";
+import { backendUrl, currency as fallbackCurrency, getProductImage } from "../config";
 import { toast } from "react-toastify";
 
 const List = ({ token }) => {
   const [page, setPage] = useState(1);
   const [restock, setRestock] = useState(false);
   const [hasNext, setHasNext] = useState(false);
+  const [currency, setCurrency] = useState(fallbackCurrency);
   const [list, setList] = useState([]);
   const [demoPreview, setDemoPreview] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -24,6 +25,7 @@ const List = ({ token }) => {
       if (data.success) {
         setDemoPreview(Boolean(data.demoPreview));
         setList(data.products);
+        if (data.currency) setCurrency(data.currency === "inr" ? "₹" : "$");
         setHasNext(Boolean(data.hasNext));
       } else {
         toast.error(data.message);

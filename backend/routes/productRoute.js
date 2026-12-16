@@ -4,6 +4,7 @@ import express from "express";
 import upload from "../middleware/multer.js";
 import {
   addProduct,
+  catalogColors,
   listProducts,
   lookupProducts,
   listAdminProducts,
@@ -36,6 +37,7 @@ productRouter.post("/remove",adminAuth, removeProduct);
 productRouter.post("/lookup", lookupProducts);
 productRouter.post("/single", singleProduct);
 productRouter.get("/manage", adminAuth, listAdminProducts);
+productRouter.get("/colors", handle(catalogColors));
 productRouter.get("/list", listProducts);
 
 export default productRouter;

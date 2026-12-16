@@ -95,6 +95,21 @@ export default function StoreOperations() {
             <div className="border bg-white p-3" key={label}><dt>{label}</dt><dd className="text-xl font-medium">{value}</dd></div>
           ))}
         </dl>
+        {report?.activity && <>
+          <h3 className="mt-5 font-medium">Storefront activity</h3>
+          <dl className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[["Product views", report.activity.counts.product_view], ["Adds to cart", report.activity.counts.add_to_cart],
+              ["Checkout starts", report.activity.counts.checkout_start], ["Orders placed", totals?.orders]].map(([label, value]) => (
+              <div className="border bg-white p-3" key={label}><dt>{label}</dt><dd className="text-lg">{value ?? 0}</dd></div>
+            ))}
+          </dl>
+          {report.activity.products.length > 0 && <>
+            <h4 className="mt-3 font-medium">Most viewed styles</h4>
+            <ul className="text-sm">{report.activity.products.map((item) => (
+              <li key={item._id}>{item.name ?? "Archived product"} · {item.views} views · {item.adds} adds to cart</li>
+            ))}</ul>
+          </>}
+        </>}
         <h3 className="mt-5 font-medium">Top SKUs by units</h3>
         <ul>{report?.styles.map((row) => <li key={JSON.stringify(row._id)}>{row.name} · {row._id.sku} · {row.units} sold</li>)}</ul>
         <h3 className="mt-5 font-medium">In stock with no sales in 30 days</h3>

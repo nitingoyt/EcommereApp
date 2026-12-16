@@ -21,6 +21,12 @@ const productSchema = new mongoose.Schema({
     material: { type: String, maxlength: 160 },
     care: { type: String, maxlength: 500 },
     measurements: { type: Map, of: String },
+    dimensionsCm: { type: Map, of: new mongoose.Schema({
+        chest: Number, waist: Number, length: Number,
+    }, { _id: false }) },
+    fit: { type: String, enum: ["", "Slim", "Regular", "Relaxed", "Oversized"] },
+    modelHeightCm: Number,
+    modelSize: String,
     bestseller: { type: Boolean},
     date: { type: Number, required: true }
 });

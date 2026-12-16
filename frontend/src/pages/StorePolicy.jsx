@@ -4,15 +4,15 @@ const support = import.meta.env.VITE_SUPPORT_EMAIL;
 const pages = {
   shipping: {
     title: "Shipping",
-    detail: "The delivery fee and the full cash-on-delivery total are shown at checkout. Open your orders to see dispatch updates and a tracking number when one has been entered.",
+    detail: "Check an Indian PIN code on a product page for an estimated delivery window and fee. Checkout confirms the fee for your address. Open your order or your private guest order link for dispatch updates and carrier tracking.",
   },
   returns: {
     title: "Returns and cancellations",
-    detail: "Open My orders to cancel an eligible order or request a return after delivery. If you need help, have your order number ready when contacting support.",
+    detail: "Open My orders to cancel an eligible order. After delivery, use the item’s return action in My orders or follow your private guest order link. Have your order number ready if you contact support.",
   },
   privacy: {
     title: "Privacy",
-    detail: "NEVER collects account details and the contact and delivery information you enter at checkout. This information is used to manage your account, deliver orders, and provide support. Your browser stores your guest cart and sign-in state.",
+    detail: "NEVER collects account details and the contact and delivery information you enter at checkout. This information is used to manage your account, deliver orders, and provide support. Your browser stores your guest cart and sign-in state. NEVER uses a random browser-session identifier to count product views, cart additions, and checkout starts. Storefront activity records are retained for 90 days.",
   },
 };
 

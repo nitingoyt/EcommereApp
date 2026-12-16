@@ -1,38 +1,34 @@
 import { useContext } from "react";
+import PropTypes from "prop-types";
 import { ShopContext } from "../context/ShopContext";
 import Title from "./Title";
 
-const CartTotal = () => {
-  const { currency, delivery_fee, getCartAmount, cartLines } = useContext(ShopContext);
-
+export default function CartTotal({ delivery, confirmedTotal, discount = 0 }) {
+  const { currency, getCartAmount, cartLines } = useContext(ShopContext);
   const subtotal = getCartAmount();
-  const shipping = cartLines.some((line) => line.available) ? delivery_fee : 0;
+  const shipping = Number.isSafeInteger(delivery?.feeCents) ? delivery.feeCents / 100 : null;
+  const total = confirmedTotal === undefined ? subtotal + (shipping ?? 0) : confirmedTotal / 100;
+  const format = (amount) => currency + amount.toFixed(2);
 
   return (
     <div className="w-full">
-      <div className="text-2xl">
-        <Title text1={"CART"} text2={"TOTALS"} />
-      </div>
-      <div className="flex flex-col gap-2 mt-2 text-sm">
-        <div className="flex justify-between">
-          <p>Subtotal</p>
-          <p>
-            {currency}{subtotal.toFixed(2)}
-          </p>
+      <div className="text-2xl"><Title text1="CART" text2="TOTALS" /></div>
+      <dl className="mt-2 divide-y text-sm">
+        <div className="flex justify-between py-2"><dt>Subtotal</dt><dd>{format(subtotal)}</dd></div>
+        <div className="flex justify-between py-2">
+          <dt>Shipping</dt><dd>{shipping !== null ? format(shipping) : "Calculated at checkout"}</dd>
         </div>
-        <hr />
-        <div className="flex justify-between">
-            <p>Shipping Fee</p>
-            <p>{currency}{shipping.toFixed(2)}</p>
-        </div>
-        <hr />
-        <div className="flex justify-between">
-            <b>Total</b>
-            <b>{currency}{(subtotal + shipping).toFixed(2)}</b>
-        </div>
-      </div>
+        {discount > 0 && <div className="flex justify-between py-2"><dt>Offer savings</dt><dd>−{format(discount / 100)}</dd></div>}
+        {(shipping !== null || cartLines.length === 0) && (
+          <div className="flex justify-between py-2 font-semibold"><dt>Total</dt><dd>{format(total)}</dd></div>
+        )}
+      </dl>
     </div>
   );
-};
+}
 
-export default CartTotal;
+CartTotal.propTypes = {
+  delivery: PropTypes.shape({ feeCents: PropTypes.number }),
+  confirmedTotal: PropTypes.number,
+  discount: PropTypes.number,
+};

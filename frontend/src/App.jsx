@@ -9,6 +9,7 @@ import Product from "./pages/Product";
 import Cart from "./pages/Cart";
 import Login from "./pages/Login";
 import PlaceOrder from "./pages/PlaceOrder";
+import GuestOrder from "./pages/GuestOrder";
 import Orders from "./pages/Orders";
 import Navbar from "./components/Navbar";
 import { Route, Routes } from "react-router-dom";
@@ -37,6 +38,7 @@ const App = () => {
         <Route path="/cart" element={<Cart />}></Route>
         <Route path="/login" element={<Login />}></Route>
         <Route path="/place-order" element={<PlaceOrder />}></Route>
+        <Route path="/guest-order" element={<GuestOrder />} />
         <Route path="/orders" element={<Orders />}></Route>
         <Route path="/reset-password" element={<PasswordReset />} />
         <Route path="/info/:section" element={<StorePolicy />} />

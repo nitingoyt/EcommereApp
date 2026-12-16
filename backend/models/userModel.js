@@ -8,6 +8,7 @@ const userSchema = new mongoose.Schema({
     resetExpires: { type: Date, select: false },
     sessionVersion: { type: Number, default: 0 },
     mergedGuestCarts: { type: [String], default: undefined, select: false },
+    addresses: { type: Array, default: undefined, select: false },
     cartData: { type: Object, default: {} }
 },{minimize:false});
 

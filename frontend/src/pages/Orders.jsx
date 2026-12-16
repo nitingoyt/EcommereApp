@@ -1,6 +1,8 @@
 import { useCallback, useContext, useEffect, useState } from "react";
 import { ShopContext } from "../context/ShopContext";
 import Title from "../components/Title";
+import { deliveryDateLabel } from "../delivery";
+import ItemReturn from "../components/ItemReturn";
 import OrderLineActions from "../components/OrderLineActions";
 import axios from "axios";
 import { Link, useSearchParams } from "react-router-dom";
@@ -28,7 +30,9 @@ const Orders = () => {
         setOrderData(data.orders.flatMap((order) => order.items.map((item, index) => ({
           ...item, line: index, firstOfOrder: index === 0,
           exchange: order.exchanges?.filter((entry) => entry.line === index).at(-1),
-          hasExchange: order.exchanges?.some((entry) => entry.status !== "Declined"), orderId: order._id, status: order.status, paymentMethod: order.paymentMethod, currency: order.currency, trackingNumber: order.trackingNumber, date: order.date,
+          returns: order.returns?.filter((entry) => entry.line === index),
+          trackingLink: order.trackingLink, delivery: order.delivery,
+          orderId: order._id, status: order.status, paymentMethod: order.paymentMethod, currency: order.currency, trackingNumber: order.trackingNumber, date: order.date,
         }))));
       } else {
         toast.error(data.message);
@@ -75,7 +79,12 @@ const Orders = () => {
   };
 
   if (!token) {
-    return <p className="border-t py-10"><Link className="underline" to="/login" state={{ next: "/orders" }}>Sign in</Link> to see your orders.</p>;
+    let recentOrder;
+    try { recentOrder = sessionStorage.getItem("neverRecentGuestOrder"); } catch { /* Private browsing can restrict storage. */ }
+    return <div className="border-t py-10">
+      <p><Link className="underline" to="/login" state={{ next: "/orders" }}>Sign in</Link> to see your account orders.</p>
+      {recentOrder?.startsWith("/guest-order#") && <Link className="underline" to={recentOrder}>Open your recent guest order</Link>}
+    </div>;
   }
 
   return (
@@ -109,21 +118,24 @@ const Orders = () => {
                 <p className="mt-1">
                   Payment: <span className="text-gray-400">{item.paymentMethod === "STRIPE" ? "Online" : item.paymentMethod}</span>
                 </p>
+                {item.firstOfOrder && item.delivery?.estimatedFrom && ["Order Placed", "Packing", "Shipped", "Out for delivery"].includes(item.status) &&
+                  <p className="mt-1">Estimated delivery {deliveryDateLabel(item.delivery)}</p>}
                 <OrderLineActions item={item} reload={() => loadOrderData()} />
+                <ItemReturn orderId={item.orderId} line={item.line} quantity={item.quantity} status={item.status} returns={item.returns}
+                  hasExchange={!!item.exchange && item.exchange.status !== "Declined"} reload={() => loadOrderData()} />
               </div>
             </div>
             <div className="md:w-1/2 flex flex-wrap gap-2 justify-between">
               <div className="flex items-center gap-2">
                 <p className="min-w-2 h-2 rounded-full bg-green-500"></p>
-                <p className="text-sm md:text-base">{paymentReturn && item.status === "Awaiting payment" ? "Awaiting payment confirmation" : item.status}{item.trackingNumber && " · Tracking " + item.trackingNumber}</p>
+                <p className="text-sm md:text-base">{paymentReturn && item.status === "Awaiting payment" ? "Awaiting payment confirmation" : item.status}{!item.trackingLink && item.trackingNumber && " · Tracking " + item.trackingNumber}</p>
               </div>
               {item.firstOfOrder && item.status === "Awaiting payment" &&
                 <button className="border px-3 py-2 text-sm" disabled={!!paying} onClick={() => resumePayment(item.orderId)}>Continue payment</button>}
-              {item.firstOfOrder && ((item.status === "Delivered" && !item.hasExchange) ||
-                (item.paymentMethod !== "STRIPE" && ["Order Placed", "Packing"].includes(item.status))) &&
-                <button className="border px-3 text-sm" onClick={() => requestStatus(item.orderId, item.status === "Delivered" ? "Return requested" : "Cancelled")}>
-                  {item.status === "Delivered" ? "Request return" : "Cancel order"}
-                </button>}
+              {item.firstOfOrder && item.trackingLink && <a className="text-sm underline" href={item.trackingLink}
+                target="_blank" rel="noopener noreferrer">Track shipment {item.trackingNumber}</a>}
+              {item.firstOfOrder && item.paymentMethod !== "STRIPE" && ["Order Placed", "Packing"].includes(item.status) &&
+                <button className="border px-3 text-sm" onClick={() => requestStatus(item.orderId, "Cancelled")}>Cancel order</button>}
               <button onClick={() => loadOrderData()} className="border px-4 py-2 text-sm font-medium rounded-sm">Refresh status</button>
             </div>
           </div>

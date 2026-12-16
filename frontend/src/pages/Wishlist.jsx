@@ -51,7 +51,7 @@ export default function Wishlist() {
           </ul>}
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
             {visible.map((product) => <ProductItem key={product._id} id={product._id}
-              image={product.image} name={product.name} price={product.price} />)}
+              image={product.image} variants={product.variants} name={product.name} price={product.price} />)}
           </div>
         </>
       )}

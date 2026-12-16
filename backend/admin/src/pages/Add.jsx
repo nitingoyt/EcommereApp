@@ -27,6 +27,10 @@ const Add = ({ token, product, onSaved }) => {
   const [stock, setStock] = useState(product?.stock ?? {});
   const [material, setMaterial] = useState(product?.material ?? "");
   const [care, setCare] = useState(product?.care ?? "");
+  const [fit, setFit] = useState(product?.fit ?? "");
+  const [modelHeight, setModelHeight] = useState(product?.modelHeightCm ?? "");
+  const [modelSize, setModelSize] = useState(product?.modelSize ?? "");
+  const [dimensions, setDimensions] = useState(product?.dimensionsCm ?? {});
   const [measurements, setMeasurements] = useState(product?.measurements ?? {});
 
   const onSubmitHandler = async (e) => {
@@ -44,6 +48,13 @@ const Add = ({ token, product, onSaved }) => {
       formData.append("material", material);
       formData.append("care", care);
       formData.append("measurements", JSON.stringify(measurements));
+      formData.append("fit", fit);
+      formData.append("modelHeightCm", modelHeight);
+      formData.append("modelSize", sizes.includes(modelSize) ? modelSize : "");
+      formData.append("dimensionsCm", JSON.stringify(Object.fromEntries(sizes.map((size) => [
+        size, Object.fromEntries(Object.entries(dimensions[size] ?? {})
+          .filter(([, value]) => value !== "").map(([name, value]) => [name, Number(value)])),
+      ]))));
       formData.append("price", price);
       formData.append("category", category);
       formData.append("subCategory", subCategory);
@@ -79,6 +90,10 @@ const Add = ({ token, product, onSaved }) => {
         setMaterial("");
         setCare("");
         setMeasurements({});
+        setFit("");
+        setDimensions({});
+        setModelSize("");
+        setModelHeight("");
         setName("");
         setDescription("");
         setImage1(false);
@@ -285,6 +300,29 @@ const Add = ({ token, product, onSaved }) => {
           <textarea className="mt-1 block w-full p-2" value={care} maxLength={500}
             onChange={(event) => setCare(event.target.value)} />
         </label>
+        <div className="grid gap-3 sm:grid-cols-3">
+          <label>Fit<select className="block w-full border p-2" value={fit} onChange={(event) => setFit(event.target.value)}>
+            <option value="">Choose fit</option>{["Slim", "Regular", "Relaxed", "Oversized"].map((option) => <option key={option}>{option}</option>)}
+          </select></label>
+          <label>Model height (cm)<input className="block w-full border p-2" type="number" min="50" max="250" step="0.1"
+            value={modelHeight} onChange={(event) => setModelHeight(event.target.value)} /></label>
+          <label>Model size<select className="block w-full border p-2" value={sizes.includes(modelSize) ? modelSize : ""}
+            onChange={(event) => setModelSize(event.target.value)}>
+            <option value="">Choose size</option>{sizes.map((size) => <option key={size}>{size}</option>)}
+          </select></label>
+        </div>
+        {sizes.map((size) => (
+          <fieldset key={size} className="grid grid-cols-3 gap-2">
+            <legend className="text-sm font-medium">Size {size} garment dimensions (cm)</legend>
+            {[["chest", "Chest"], ["waist", "Waist"], ["length", "Length"]].map(([key, label]) => (
+              <label key={key} className="text-sm">{label}
+                <input className="block w-full border p-2" type="number" min="0.1" max="350" step="0.1"
+                  value={dimensions[size]?.[key] ?? ""}
+                  onChange={(event) => setDimensions({ ...dimensions, [size]: { ...dimensions[size], [key]: event.target.value } })} />
+              </label>
+            ))}
+          </fieldset>
+        ))}
         {sizes.map((size) => (
           <label key={size} className="block text-sm">
             Size {size} measurements
@@ -320,6 +358,7 @@ Add.propTypes = { token: PropTypes.string.isRequired,
     price: PropTypes.number, category: PropTypes.string, subCategory: PropTypes.string, bestseller: PropTypes.bool,
     sizes: PropTypes.arrayOf(PropTypes.string), stock: PropTypes.objectOf(PropTypes.number),
     variants: PropTypes.arrayOf(PropTypes.object),
+    fit: PropTypes.string, modelHeightCm: PropTypes.number, modelSize: PropTypes.string, dimensionsCm: PropTypes.objectOf(PropTypes.object),
     material: PropTypes.string, care: PropTypes.string, measurements: PropTypes.objectOf(PropTypes.string),
   }),
   onSaved: PropTypes.func,

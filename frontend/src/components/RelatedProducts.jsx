@@ -34,6 +34,7 @@ const RelatedProducts = ({ currentId, category, subCategory }) => {
             name={item.name}
             price={item.price}
             image={item.image}
+            variants={item.variants}
           />
         ))}
       </div>

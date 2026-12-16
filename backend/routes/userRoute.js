@@ -1,3 +1,5 @@
+import authUser from "../middleware/auth.js";
+import { listAddresses, removeAddress } from "../controllers/addressController.js";
 import express from "express";
 import { loginUser, registerUser, adminLogin } from "../controllers/userController.js";
 import adminAuth, { adminCookie, adminCookieOptions, hasAdminSession } from "../middleware/adminAuth.js";
@@ -26,6 +28,10 @@ userRouter.get("/session", (req, res) => {
   res.set("Cache-Control", "no-store").json({ admin: hasAdminSession(req) });
 });
 
+
+const addressAction = (handler) => (req, res, next) => handler(req, res).catch(next);
+userRouter.get("/addresses", authUser, addressAction(listAddresses));
+userRouter.delete("/addresses/:id", authUser, addressAction(removeAddress));
 
 export default userRouter;
 

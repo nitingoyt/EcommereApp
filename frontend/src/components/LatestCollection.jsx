@@ -28,6 +28,7 @@ const LatestCollection = () => {
             key={item._id}
             id={item._id}
             image={item.image}
+            variants={item.variants}
             name={item.name}
             price={item.price}
           />

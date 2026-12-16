@@ -2,6 +2,7 @@ import "dotenv/config";
 import mongoose from "mongoose";
 import connectDB from "../config/mongodb.js";
 import { seedDemoCatalog } from "../demo/catalog.js";
+import shopEventModel from "../models/shopEventModel.js";
 import orderModel from "../models/orderModel.js";
 import productModel from "../models/productModel.js";
 import promotionModel from "../models/promotionModel.js";
@@ -10,7 +11,7 @@ import userModel from "../models/userModel.js";
 
 try {
   await connectDB();
-  const models = [userModel, productModel, orderModel, promotionModel, fitReviewModel, stockAlertModel];
+  const models = [userModel, productModel, orderModel, promotionModel, fitReviewModel, stockAlertModel, shopEventModel];
   await Promise.all(models.map((model) => model.init()));
 
   if (process.argv.includes("--seed-if-empty") && !await productModel.exists({})) {

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import { backendUrl } from "../config";
 import { toast } from "react-toastify";
+import { ReturnRequests, TrackingEditor } from "../components/OrderFulfillment";
 import { assets } from "../assets/assets";
 
 const Orders = ({ token }) => {
@@ -85,6 +86,8 @@ const Orders = ({ token }) => {
                   </p>
                   <p>{order.address.phone}</p>
                 </div>
+                <ReturnRequests order={order} disabled={pending[order._id]}
+                  resolve={(changes) => updateOrder(order._id, changes, "/api/order/return/resolve")} />
                 {order.exchanges?.map((exchange) => (
                   <div key={exchange.id} className="mt-3 rounded border p-2 text-sm">
                     <p>{order.items[exchange.line]?.name} · {exchange.status}</p>
@@ -137,19 +140,17 @@ const Orders = ({ token }) => {
                 onChange={(event) => updateOrder(order._id, { status: event.target.value })}
               >
                 <option>{order.status}</option>
-                {(transitions[order.status] ?? []).filter((status) => status !== "Cancelled" || order.paymentMethod !== "STRIPE").map((status) => <option key={status}>{status}</option>)}
+                {(transitions[order.status] ?? []).filter((status) =>
+                  (status !== "Cancelled" || order.paymentMethod !== "STRIPE") &&
+                  (status !== "Return requested" || !order.returns?.some((entry) => entry.status !== "Declined"))).map((status) => <option key={status}>{status}</option>)}
               </select>
               {order.paymentMethod === "COD" && <label className="flex gap-2">
                 <input type="checkbox" checked={order.payment} disabled={pending[order._id]}
                   onChange={(event) => updateOrder(order._id, { payment: event.target.checked })} />
                 COD collected
               </label>}
-              <label className="text-sm">Carrier tracking number
-                <input className="ml-2 p-1" defaultValue={order.trackingNumber}
-                  onBlur={(event) => {
-                    if (event.target.value !== (order.trackingNumber ?? "")) updateOrder(order._id, { trackingNumber: event.target.value });
-                  }} />
-              </label>
+              <TrackingEditor key={JSON.stringify([order.trackingNumber, order.trackingLink])} order={order}
+                disabled={pending[order._id]} save={(fields) => updateOrder(order._id, fields)} />
             </div>
           </div>
         ))}

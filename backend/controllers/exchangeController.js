@@ -20,6 +20,7 @@ export async function requestExchange(req, res) {
     size: target.size, color: target.color ?? "", sku: target.sku, status: "Requested", date: Date.now() };
   const result = await orderModel.updateOne({
     _id: orderId, userId: req.userId, status: "Delivered",
+    returns: { $not: { $elemMatch: { line, status: { $ne: "Declined" } } } },
     exchanges: { $not: { $elemMatch: { line, status: { $ne: "Declined" } } } },
   }, { $push: { exchanges: request } });
   if (!result.modifiedCount) return res.status(409).json({ message: "An exchange already exists for this order line." });

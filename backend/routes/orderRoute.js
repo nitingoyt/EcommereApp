@@ -1,3 +1,5 @@
+import { requestItemReturn, resolveItemReturn } from "../controllers/returnController.js";
+import { guestOrderDetails } from "../services/orderAccess.js";
 import { requestExchange, resolveExchange } from "../controllers/exchangeController.js";
 import express from "express";
 import {
@@ -12,6 +14,12 @@ import adminAuth from "../middleware/adminAuth.js";
 import authUser from "../middleware/auth.js";
 
 const orderRouter = express.Router();
+const handleReturn = (handler) => (req, res, next) => handler(req, res).catch((error) =>
+  next(Object.assign(new Error("Could not complete the return."), { status: 500, cause: error })));
+
+orderRouter.post("/return", authUser, handleReturn(requestItemReturn));
+orderRouter.post("/guest/return", handleReturn(requestItemReturn));
+orderRouter.post("/return/resolve", adminAuth, handleReturn(resolveItemReturn));
 
 // Admin Features
 orderRouter.post("/list", adminAuth, allOrders);
@@ -27,6 +35,9 @@ orderRouter.post("/status", adminAuth, updateStatus);
 
 // Payment Features
 orderRouter.post("/place", authUser, placeOrder);
+orderRouter.post("/guest/place", placeOrder);
+orderRouter.post("/guest/status", guestOrderDetails);
+orderRouter.post("/guest/payment-link", resumePayment);
 orderRouter.post("/payment-link", authUser, resumePayment);
 orderRouter.post("/razorpay", authUser, onlinePaymentUnavailable);
 

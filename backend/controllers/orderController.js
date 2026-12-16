@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import mongoose from "mongoose";
-import { sendEmail } from "../services/email.js";
+import { allocateDiscount } from "../services/orderAmounts.js";
+import { deliveryQuote } from "../services/delivery.js";
+import { normalizeAddress, rememberAddress } from "./addressController.js";
+import { customerOrder, dispatchOrderEmail, guestCheckoutOwner, guestOrderPath, guestOrderQuery, trackingUrl } from "../services/orderAccess.js";
 import { getOption } from "../services/variants.js";
 import promotionModel from "../models/promotionModel.js";
 import { calculatePromotion } from "../services/promotions.js";
@@ -10,16 +13,11 @@ import orderModel, { orderStatuses } from "../models/orderModel.js";
 import productModel from "../models/productModel.js";
 import userModel from "../models/userModel.js";
 
-const deliveryFeeCents = 3500;
-const addressFields = [
-  "firstName", "lastName", "email", "street", "city", "state", "zipcode", "country", "phone",
-];
-
 class CheckoutError extends Error {}
 
 const placeOrder = async (req, res) => {
-  const { items, address, checkoutId, expectedTotalCents, promoCode, quoteOnly, paymentMethod = "COD" } = req.body;
-  const userId = req.userId;
+  const { items, checkoutId, expectedTotalCents, promoCode, quoteOnly, paymentMethod = "COD", guestKey, saveAddress } = req.body;
+  const guest = !req.userId;
   const currency = storefrontCurrency();
 
   if (!["COD", "STRIPE"].includes(paymentMethod) || (paymentMethod === "STRIPE" && !onlinePaymentsEnabled())) {
@@ -32,17 +30,13 @@ const placeOrder = async (req, res) => {
   if (typeof checkoutId !== "string" || !validator.isUUID(checkoutId, 4)) {
     return res.json({ success: false, message: "Invalid checkout reference" });
   }
-  if (!address || addressFields.some((key) => typeof address[key] !== "string" || !address[key].trim())
-      || !validator.isEmail(address.email.trim())) {
-    return res.json({ success: false, message: "Enter a complete delivery address and valid email" });
+  const address = normalizeAddress(req.body.address);
+  if (!address) return res.json({ success: false, message: "Enter a complete delivery address, valid email and phone number." });
+  if (guest && (typeof guestKey !== "string" || !validator.isUUID(guestKey, 4))) {
+    return res.status(400).json({ message: "Could not start guest checkout. Refresh and try again." });
   }
-
   if (!Number.isSafeInteger(expectedTotalCents) || expectedTotalCents < 0) {
     return res.json({ success: false, message: "Review your order total before placing the order" });
-  }
-  if (addressFields.some((key) => address[key].length > 200) ||
-      !/^[+()\d .-]{7,25}$/.test(address.phone.trim()) || address.phone.replace(/\D/g, "").length < 7) {
-    return res.json({ success: false, message: "Check the delivery address and phone number" });
   }
   const lines = new Set();
   for (const item of items) {
@@ -58,6 +52,7 @@ const placeOrder = async (req, res) => {
     lines.add(key);
   }
 
+  const userId = guest ? guestCheckoutOwner(checkoutId, guestKey) : req.userId;
   const orderReference = { userId, checkoutId };
   const paymentOrderId = paymentMethod === "STRIPE"
     ? createHash("sha256").update(userId + "|" + checkoutId).digest("hex").slice(0, 24)
@@ -65,27 +60,23 @@ const placeOrder = async (req, res) => {
 
   try {
     const checkout = (paymentSession) => mongoose.connection.transaction(async (session) => {
-      const user = await userModel.findById(userId).session(session);
-      if (!user) throw new CheckoutError("Your account could not be found");
+      const user = guest ? null : await userModel.findById(userId).select("+addresses").session(session);
+      if (!guest && !user) throw new CheckoutError("Your account could not be found");
 
       if (!quoteOnly) {
         const existing = await orderModel.findOne(orderReference).session(session);
         if (existing) {
           if (existing.paymentMethod !== paymentMethod) throw new CheckoutError("This checkout already uses a different payment method.");
-          return { orderId: existing.id, cartData: user.cartData, pendingOrder: existing.status === "Awaiting payment" ? existing : null };
+          return { orderId: existing.id, cartData: user?.cartData, pendingOrder: existing.status === "Awaiting payment" ? existing : null };
         }
       }
 
       const products = await productModel.find({ _id: { $in: items.map((item) => item._id) } }).session(session);
       const byId = new Map(products.map((product) => [product.id, product]));
-      const country = address.country.trim().toLowerCase();
-      const rates = process.env.SHIPPING_RATES;
-      const shipping = rates
-        ? Object.entries(JSON.parse(rates)).find(([name]) => name.toLowerCase() === country)?.[1]
-        : deliveryFeeCents;
-      if (!Number.isSafeInteger(shipping) || shipping < 0) throw new CheckoutError("Delivery is unavailable for this country");
-      let total = shipping;
-      const cartData = structuredClone(user.cartData ?? {});
+      const delivery = deliveryQuote(address.country, address.zipcode);
+      if (delivery.message) throw new CheckoutError(delivery.message);
+      let total = delivery.feeCents;
+      const cartData = structuredClone(user?.cartData ?? {});
 
       const orderItems = items.map(({ _id, size, quantity }) => {
         const product = byId.get(_id.toLowerCase());
@@ -117,11 +108,10 @@ const placeOrder = async (req, res) => {
       total -= discountCents;
       const minimum = currency === "inr" ? 100 : 50;
       if (paymentMethod === "STRIPE" && total < minimum) throw new CheckoutError("The total is below the minimum for online payment.");
-      if (quoteOnly === true || total !== expectedTotalCents) return { quote: total, discountCents };
+      if (quoteOnly === true || total !== expectedTotalCents) return { quote: total, discountCents, delivery };
 
-      const deliveryAddress = Object.fromEntries(addressFields.map((key) => [key, address[key].trim()]));
       if (paymentMethod === "STRIPE" && !paymentSession) {
-        return { preparePayment: { id: paymentOrderId, amount: total / 100, currency, address: deliveryAddress } };
+        return { preparePayment: { id: paymentOrderId, amount: total / 100, currency, address, guest } };
       }
       if (offer) {
         const claimed = await promotionModel.updateOne({ _id: offer.id, uses: offer.uses }, { $inc: { uses: 1 } }, { session });
@@ -137,15 +127,19 @@ const placeOrder = async (req, res) => {
         if (!result.modifiedCount) throw new CheckoutError("Stock changed. Review your cart and try again.");
       }
 
+      const itemDiscounts = allocateDiscount(orderItems, discountCents, (item) =>
+        !offer?.subCategory || item.subCategory === offer.subCategory);
       const order = new orderModel({
         _id: paymentOrderId,
         stockReserved: true,
+        guest,
         userId,
         checkoutId,
-        items: orderItems,
+        items: orderItems.map((item, index) => ({ ...item, discountCents: itemDiscounts[index] })),
         amount: total / 100,
         currency,
-        address: deliveryAddress,
+        address,
+        delivery,
         paymentMethod,
         stripeSessionId: paymentSession?.id,
         status: paymentMethod === "STRIPE" ? "Awaiting payment" : "Order Placed",
@@ -156,8 +150,12 @@ const placeOrder = async (req, res) => {
         date: Date.now(),
       });
       await order.save({ session });
-      await userModel.updateOne({ _id: userId }, { $set: { cartData } }, { session });
-      return { orderId: order.id, cartData, receiptAmount: paymentMethod === "COD" ? order.amount : undefined,
+      if (user) {
+        const changes = { cartData };
+        if (saveAddress === true) changes.addresses = rememberAddress(user, address);
+        await userModel.updateOne({ _id: userId }, { $set: changes }, { session });
+      }
+      return { orderId: order.id, cartData, receiptOrder: paymentMethod === "COD" ? order : null,
         pendingOrder: paymentMethod === "STRIPE" ? order : null };
     });
 
@@ -178,9 +176,10 @@ const placeOrder = async (req, res) => {
       result = await checkout(paymentSession);
     }
     if (result.quote !== undefined) {
-      return res.status(quoteOnly === true ? 200 : 409).json({ success: quoteOnly === true, quote: result.quote, discountCents: result.discountCents, message: "Review the updated total before confirming." });
+      return res.status(quoteOnly === true ? 200 : 409).json({ success: quoteOnly === true, quote: result.quote, discountCents: result.discountCents, delivery: result.delivery, message: "Review the updated total before confirming." });
     }
-    const { receiptAmount, pendingOrder, ...response } = result;
+    const { receiptOrder, pendingOrder, ...response } = result;
+    if (guest) response.guestPath = guestOrderPath(result.orderId);
     if (pendingOrder) {
       if (paymentSession?.id === pendingOrder.stripeSessionId && paymentSession?.url) {
         return res.json({ success: true, ...response, paymentUrl: paymentSession.url });
@@ -193,11 +192,8 @@ const placeOrder = async (req, res) => {
       }
       return res.json({ success: true, ...response, paymentUrl });
     }
-    if (receiptAmount !== undefined) {
-      void sendEmail(address.email.trim(), "Your NEVER order", "Order " + result.orderId +
-        " was placed. Cash on delivery total: " + currency.toUpperCase() + " " + receiptAmount.toFixed(2))
-        .catch(() => console.error("Order receipt email could not be sent"));
-    }
+    if (receiptOrder) dispatchOrderEmail(receiptOrder, "Your NEVER order",
+      "Order " + receiptOrder.id + " was placed. Cash on delivery total: " + currency.toUpperCase() + " " + receiptOrder.amount.toFixed(2));
     res.json({ success: true, message: "Order placed", ...response });
   } catch (error) {
     if (error instanceof CheckoutError) return res.json({ success: false, message: error.message });
@@ -209,7 +205,8 @@ const resumePayment = async (req, res) => {
   if (!onlinePaymentsEnabled()) return res.status(503).json({ success: false, message: "Online payment is unavailable." });
   if (!mongoose.isObjectIdOrHexString(req.body.orderId)) return res.status(400).json({ success: false, message: "Invalid order." });
   try {
-    const order = await orderModel.findOne({ _id: req.body.orderId, userId: req.userId, status: "Awaiting payment", paymentMethod: "STRIPE" });
+    const owner = req.userId ? { _id: req.body.orderId, userId: req.userId } : guestOrderQuery(req.body.orderId, req.body.accessToken);
+    const order = owner && await orderModel.findOne({ ...owner, status: "Awaiting payment", paymentMethod: "STRIPE" });
     if (!order) return res.status(404).json({ success: false, message: "This order is no longer awaiting payment." });
     const paymentUrl = await openPayment(order);
     if (!paymentUrl) return res.status(409).json({ success: false, message: "This payment session has closed. Refresh your orders." });
@@ -236,7 +233,7 @@ const allOrders = async (req, res) => {
 const userOrders = async (req, res) => {
   try {
     const orders = await orderModel.find({ userId: req.userId }).sort({ date: -1 });
-    res.json({ success: true, orders });
+    res.json({ success: true, orders: orders.map(customerOrder) });
   } catch {
     res.status(500).json({ success: false, message: "Could not load your orders" });
   }
@@ -254,13 +251,14 @@ const transitions = {
 const updateStatus = async (req, res) => {
   const { orderId, status } = req.body;
   const { userId } = req;
-  const { payment, trackingNumber } = userId ? {} : req.body;
+  const { payment, trackingNumber, trackingLink } = userId ? {} : req.body;
   if (userId && !["Cancelled", "Return requested"].includes(status)) {
     return res.json({ success: false, message: "Choose cancellation or return." });
   }
   if (!mongoose.isObjectIdOrHexString(orderId) ||
       (status !== undefined && !orderStatuses.includes(status)) ||
       (payment !== undefined && typeof payment !== "boolean") ||
+      (trackingLink !== undefined && trackingLink !== "" && !trackingUrl(trackingLink)) ||
       (trackingNumber !== undefined && (typeof trackingNumber !== "string" || trackingNumber.length > 100))) {
     return res.json({ success: false, message: "Invalid order update" });
   }
@@ -273,6 +271,10 @@ const updateStatus = async (req, res) => {
       }
       if (status === "Return requested" && order.exchanges.some((row) => row.status !== "Declined")) {
         throw new CheckoutError("Contact support about returns for an order with an exchange.");
+      }
+      if (["Return requested", "Returned"].includes(status) &&
+          order.returns.some((entry) => entry.status !== "Declined")) {
+        throw new CheckoutError("Manage this order's individual item returns instead.");
       }
       const next = status ?? order.status;
       if (next !== order.status && !transitions[order.status]?.includes(next)) {
@@ -289,13 +291,17 @@ const updateStatus = async (req, res) => {
         }
         order.stockReserved = false;
       }
+      const notify = next !== order.status && ["Shipped", "Out for delivery", "Delivered"].includes(next);
       order.status = next;
       if (payment !== undefined) order.payment = payment;
       if (trackingNumber !== undefined) order.trackingNumber = trackingNumber.trim();
+      if (trackingLink !== undefined) order.trackingLink = trackingUrl(trackingLink) ?? "";
       await order.save({ session });
-      return order;
+      return { order, notify };
     });
-    res.json({ success: true, order: updated, status: updated.status });
+    if (updated.notify) dispatchOrderEmail(updated.order, "NEVER order " + updated.order.status.toLowerCase(),
+      "Order " + updated.order.id + " · " + updated.order.status);
+    res.json({ success: true, order: userId ? customerOrder(updated.order) : updated.order, status: updated.order.status });
   } catch (error) {
     if (error instanceof CheckoutError) return res.json({ success: false, message: error.message });
     res.status(500).json({ success: false, message: "Could not update the order" });

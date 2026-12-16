@@ -14,6 +14,14 @@ const Collection = () => {
   const category = params.getAll("category");
   const subCategory = params.getAll("type");
   const sizes = params.getAll("size");
+  const colors = params.getAll("color");
+  const fit = params.getAll("fit");
+  const fabric = params.get("fabric") ?? "";
+  const minPrice = params.get("minPrice") ?? "";
+  const maxPrice = params.get("maxPrice") ?? "";
+  const hasFilters = [...category, ...subCategory, ...sizes, ...colors, ...fit, fabric, minPrice, maxPrice].some(Boolean) ||
+    params.get("inStock") === "true";
+  const [catalogColors, setCatalogColors] = useState([]);
   const inStock = params.get("inStock") === "true";
   const sortType = params.get("sort") ?? "relevant";
 
@@ -41,6 +49,7 @@ const Collection = () => {
     sort: sortType,
     size: sizes.join(","),
     inStock: String(inStock),
+    color: colors.join(","), fit: fit.join(","), fabric, minPrice, maxPrice,
   }).toString();
   const page = cursor.key === query ? cursor.page : 1;
   const key = query + "&page=" + page;
@@ -62,6 +71,14 @@ const Collection = () => {
     };
   }, [key, catalogStatus]);
 
+  useEffect(() => {
+    if (catalogStatus !== "ready") return;
+    const controller = new AbortController();
+    axios.get(backendUrl + "/api/product/colors", { signal: controller.signal })
+      .then(({ data }) => setCatalogColors(data.colors)).catch(() => {});
+    return () => controller.abort();
+  }, [catalogStatus]);
+
   return (
     <div className="flex flex-col sm:flex-row gap-1 sm:gap-10 pt-10 border-t">
       {/* Filter Options */}
@@ -75,7 +92,9 @@ const Collection = () => {
             ["category", "Department", ["Women", "Men", "Kids"], category],
             ["type", "Clothing type", ["Topwear", "Bottomwear", "Winterwear"], subCategory],
             ["size", "Size", ["XS", "S", "M", "L", "XL", "XXL"], sizes],
-          ].map(([key, label, options, selected]) => (
+            ["fit", "Fit", ["Slim", "Regular", "Relaxed", "Oversized"], fit],
+            ["color", "Color", [...new Set([...catalogColors, ...colors])], colors],
+          ].filter(([, , options]) => options.length).map(([key, label, options, selected]) => (
             <fieldset key={key} className="space-y-2 border px-4 pb-3 text-sm">
               <legend className="px-1 font-medium">{label}</legend>
               {options.map((value) => (
@@ -92,7 +111,20 @@ const Collection = () => {
               onChange={(event) => setFilter("inStock", event.target.checked ? "true" : "")} />
             In stock only
           </label>
-          {(category.length > 0 || subCategory.length > 0 || sizes.length > 0 || inStock) && (
+          <label className="block text-sm">Fabric
+            <input className="mt-1 block w-full border px-2 py-1" value={fabric} maxLength={80}
+              placeholder="e.g. cotton" onChange={(event) => setFilter("fabric", event.target.value)} />
+          </label>
+          <fieldset className="grid grid-cols-2 gap-2 text-sm">
+            <legend>Price range</legend>
+            {[["Min", "minPrice", minPrice], ["Max", "maxPrice", maxPrice]].map(([label, key, value]) => (
+              <label key={key}>{label}
+                <input type="number" min="0" step="0.01" className="block w-24 border px-2 py-1" value={value}
+                  onChange={(event) => setFilter(key, event.target.value)} />
+              </label>
+            ))}
+          </fieldset>
+          {hasFilters && (
             <button type="button" className="text-sm underline" onClick={() => setParams(sortType === "relevant" ? {} : { sort: sortType })}>
               Clear filters
             </button>
@@ -129,6 +161,7 @@ const Collection = () => {
               id={item._id}
               price={item.price}
               image={item.image}
+              variants={item.variants}
             />
           ))}
           
